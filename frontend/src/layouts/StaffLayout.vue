@@ -17,6 +17,8 @@ async function logout() {
     <header class="flex items-center gap-6 bg-white px-6 py-3 shadow">
       <span class="text-lg font-semibold text-slate-800">PipelinePulse</span>
       <nav class="flex flex-1 gap-4">
+        <RouterLink to="/dashboard" active-class="font-semibold text-primary">Dashboard</RouterLink>
+        <RouterLink to="/attention" active-class="font-semibold text-primary">Needs Attention</RouterLink>
         <RouterLink to="/jobs" active-class="font-semibold text-primary">Jobs</RouterLink>
         <RouterLink to="/candidates" active-class="font-semibold text-primary">Candidates</RouterLink>
         <RouterLink to="/pipeline" active-class="font-semibold text-primary">Pipeline</RouterLink>

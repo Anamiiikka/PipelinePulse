@@ -88,6 +88,26 @@ export interface MyApplication {
   createdAt: string
 }
 
+export interface StageCount {
+  stage: Stage
+  count: number
+}
+
+export interface StageLimit {
+  stage: Stage
+  maxDays: number
+}
+
+export interface AttentionItem {
+  applicationId: number
+  candidateName: string
+  jobTitle: string
+  stage: Stage
+  maxDays: number
+  dueAt: string
+  daysOver: number
+}
+
 export interface ApplicationFilters {
   jobId: number | null
   stage: Stage | null

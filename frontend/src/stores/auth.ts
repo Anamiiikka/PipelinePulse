@@ -13,7 +13,7 @@ export const useAuthStore = defineStore('auth', {
     isCandidate: (state) => state.user?.role === 'CANDIDATE',
     home(): string {
       if (this.isStaff) {
-        return '/jobs'
+        return '/dashboard'
       }
       if (this.isCandidate) {
         return '/my/applications'

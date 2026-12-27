@@ -12,7 +12,7 @@ const auth = useAuthStore()
         <RouterLink to="/careers" active-class="font-semibold text-primary">Open jobs</RouterLink>
       </nav>
       <RouterLink v-if="auth.isCandidate" to="/my/applications" class="text-primary">My applications</RouterLink>
-      <RouterLink v-else-if="auth.isStaff" to="/jobs" class="text-primary">Back to staff pages</RouterLink>
+      <RouterLink v-else-if="auth.isStaff" to="/dashboard" class="text-primary">Back to staff pages</RouterLink>
       <template v-else>
         <RouterLink to="/login" class="text-primary">Log in</RouterLink>
         <RouterLink to="/register" class="text-primary">Sign up</RouterLink>

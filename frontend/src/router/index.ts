@@ -7,6 +7,9 @@ import CandidateLayout from '@/layouts/CandidateLayout.vue'
 import PublicLayout from '@/layouts/PublicLayout.vue'
 import CareersView from '@/views/CareersView.vue'
 import CareerJobView from '@/views/CareerJobView.vue'
+import DashboardView from '@/views/DashboardView.vue'
+import AttentionView from '@/views/AttentionView.vue'
+import StageLimitsView from '@/views/StageLimitsView.vue'
 import JobsView from '@/views/JobsView.vue'
 import CandidatesView from '@/views/CandidatesView.vue'
 import CandidateDetailView from '@/views/CandidateDetailView.vue'
@@ -42,9 +45,12 @@ const router = createRouter({
     {
       path: '/',
       component: StaffLayout,
-      redirect: '/jobs',
+      redirect: '/dashboard',
       meta: { staffOnly: true },
       children: [
+        { path: 'dashboard', component: DashboardView },
+        { path: 'attention', component: AttentionView },
+        { path: 'settings/stage-limits', component: StageLimitsView },
         { path: 'jobs', component: JobsView },
         { path: 'candidates', component: CandidatesView },
         { path: 'candidates/:id', component: CandidateDetailView },
