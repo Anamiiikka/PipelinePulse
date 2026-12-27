@@ -11,7 +11,7 @@ import java.util.List;
 public class ProfileRequest {
 
     @NotBlank(message = "Phone is required")
-    @Size(max = 20, message = "Phone is too long")
+    @Pattern(regexp = "[0-9+() -]{7,20}", message = "Phone number is not valid")
     private String phone;
 
     @NotNull(message = "Years of experience is required")
@@ -20,10 +20,10 @@ public class ProfileRequest {
     private Integer experienceYears;
 
     @NotNull(message = "Resume link is required")
-    @Pattern(regexp = "https?://.+", message = "Resume link must start with http:// or https://")
+    @Pattern(regexp = "https?://\\S+", message = "Resume link must start with http:// or https://")
     @Size(max = 500, message = "Resume link is too long")
     private String resumeLink;
 
     @NotNull(message = "Skills are required")
-    private List<Long> skillIds;
+    private List<@NotNull(message = "Skill is not valid") Long> skillIds;
 }

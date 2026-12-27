@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useToast } from 'primevue/usetoast'
 import Button from 'primevue/button'
+import Card from 'primevue/card'
 import Dialog from 'primevue/dialog'
 import Message from 'primevue/message'
 import Tag from 'primevue/tag'
@@ -57,33 +58,35 @@ onMounted(loadCandidate)
   <RouterLink to="/candidates" class="text-primary">Back to candidates</RouterLink>
   <Message v-if="error" severity="error" class="mt-4">{{ error }}</Message>
 
-  <div v-if="candidate" class="mt-4 rounded-lg bg-white p-6 shadow">
-    <div class="mb-4 flex items-center gap-3">
-      <h1 class="text-2xl font-semibold text-slate-800">{{ candidate.name }}</h1>
-      <Tag v-if="!candidate.active" value="Deactivated" severity="danger" />
-      <div v-if="auth.isAdmin" class="ml-auto flex gap-2">
-        <Button label="Reset password" size="small" severity="secondary" @click="showReset = true" />
-        <Button
-          v-if="candidate.active"
-          label="Deactivate"
-          size="small"
-          severity="secondary"
-          @click="changeActive(false)"
-        />
-        <Button v-else label="Reactivate" size="small" severity="secondary" @click="changeActive(true)" />
+  <Card v-if="candidate" class="mt-4">
+    <template #content>
+      <div class="mb-4 flex items-center gap-3">
+        <h1 class="text-2xl font-semibold text-slate-800">{{ candidate.name }}</h1>
+        <Tag v-if="!candidate.active" value="Deactivated" severity="danger" />
+        <div v-if="auth.isAdmin" class="ml-auto flex gap-2">
+          <Button label="Reset password" size="small" severity="secondary" @click="showReset = true" />
+          <Button
+            v-if="candidate.active"
+            label="Deactivate"
+            size="small"
+            severity="secondary"
+            @click="changeActive(false)"
+          />
+          <Button v-else label="Reactivate" size="small" severity="secondary" @click="changeActive(true)" />
+        </div>
       </div>
-    </div>
-    <p>Email: {{ candidate.email }}</p>
-    <p>Phone: {{ candidate.phone }}</p>
-    <p>Experience: {{ candidate.experienceYears }} years</p>
-    <p>
-      Resume:
-      <a :href="candidate.resumeLink" target="_blank" rel="noopener" class="text-primary">Open resume</a>
-    </p>
-    <div class="mt-2 flex flex-wrap gap-1">
-      <Tag v-for="skill in candidate.skills" :key="skill.id" :value="skill.name" severity="secondary" />
-    </div>
-  </div>
+      <p>Email: {{ candidate.email }}</p>
+      <p>Phone: {{ candidate.phone }}</p>
+      <p>Experience: {{ candidate.experienceYears }} years</p>
+      <p>
+        Resume:
+        <a :href="candidate.resumeLink" target="_blank" rel="noopener" class="text-primary">Open resume</a>
+      </p>
+      <div class="mt-2 flex flex-wrap gap-1">
+        <Tag v-for="skill in candidate.skills" :key="skill.id" :value="skill.name" severity="secondary" />
+      </div>
+    </template>
+  </Card>
 
   <div v-if="candidate" class="mt-4">
     <h2 class="mb-2 text-lg font-semibold">Applications</h2>

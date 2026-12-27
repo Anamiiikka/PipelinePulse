@@ -3,9 +3,8 @@ import { onMounted, ref } from 'vue'
 import { useToast } from 'primevue/usetoast'
 import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
-import Tag from 'primevue/tag'
+import StageTag from '@/components/StageTag.vue'
 import { getAttention } from '@/services/dashboard'
-import { stageLabel } from '@/utils/format'
 import type { AttentionItem } from '@/types'
 
 const toast = useToast()
@@ -39,7 +38,7 @@ onMounted(loadAttention)
     </Column>
     <Column field="jobTitle" header="Job" />
     <Column header="Stage">
-      <template #body="{ data }"><Tag :value="stageLabel(data.stage)" severity="info" /></template>
+      <template #body="{ data }"><StageTag :stage="data.stage" /></template>
     </Column>
     <Column field="maxDays" header="Limit (days)" />
     <Column header="Overdue by">

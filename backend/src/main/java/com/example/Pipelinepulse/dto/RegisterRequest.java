@@ -19,12 +19,12 @@ public class RegisterRequest {
     @Size(max = 255, message = "Email is too long")
     private String email;
 
-    @NotNull(message = "Password is required")
+    @NotBlank(message = "Password is required")
     @Size(min = 8, max = 72, message = "Password must be 8 to 72 characters")
     private String password;
 
     @NotBlank(message = "Phone is required")
-    @Size(max = 20, message = "Phone is too long")
+    @Pattern(regexp = "[0-9+() -]{7,20}", message = "Phone number is not valid")
     private String phone;
 
     @NotNull(message = "Years of experience is required")
@@ -33,10 +33,10 @@ public class RegisterRequest {
     private Integer experienceYears;
 
     @NotNull(message = "Resume link is required")
-    @Pattern(regexp = "https?://.+", message = "Resume link must start with http:// or https://")
+    @Pattern(regexp = "https?://\\S+", message = "Resume link must start with http:// or https://")
     @Size(max = 500, message = "Resume link is too long")
     private String resumeLink;
 
     @NotNull(message = "Skills are required")
-    private List<Long> skillIds;
+    private List<@NotNull(message = "Skill is not valid") Long> skillIds;
 }

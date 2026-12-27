@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useToast } from 'primevue/usetoast'
 import Button from 'primevue/button'
+import Card from 'primevue/card'
 import InputNumber from 'primevue/inputnumber'
 import { getStageLimits, updateStageLimit } from '@/services/dashboard'
 import { stageLabel } from '@/utils/format'
@@ -36,11 +37,15 @@ onMounted(loadLimits)
   <p class="mb-4 text-slate-600">
     Applications that stay in a stage longer than this many days show up in Needs Attention.
   </p>
-  <div class="flex max-w-md flex-col gap-3 rounded-lg bg-white p-6 shadow">
-    <form v-for="limit in limits" :key="limit.stage" class="flex items-center gap-3" @submit.prevent="save(limit)">
-      <label :for="limit.stage" class="flex-1">{{ stageLabel(limit.stage) }}</label>
-      <InputNumber v-model="limit.maxDays" :inputId="limit.stage" :min="1" :max="365" inputClass="w-20" />
-      <Button type="submit" label="Save" size="small" severity="secondary" />
-    </form>
-  </div>
+  <Card class="max-w-md">
+    <template #content>
+      <div class="flex flex-col gap-3">
+        <form v-for="limit in limits" :key="limit.stage" class="flex items-center gap-3" @submit.prevent="save(limit)">
+          <label :for="limit.stage" class="flex-1">{{ stageLabel(limit.stage) }}</label>
+          <InputNumber v-model="limit.maxDays" :inputId="limit.stage" :min="1" :max="365" inputClass="w-20" />
+          <Button type="submit" label="Save" size="small" severity="secondary" />
+        </form>
+      </div>
+    </template>
+  </Card>
 </template>

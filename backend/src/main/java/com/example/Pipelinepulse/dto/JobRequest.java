@@ -25,5 +25,5 @@ public class JobRequest {
     private String location;
 
     @NotNull(message = "Skills are required")
-    private List<Long> skillIds;
+    private List<@NotNull(message = "Skill is not valid") Long> skillIds;
 }

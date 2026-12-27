@@ -6,7 +6,9 @@ import Message from 'primevue/message'
 import Select from 'primevue/select'
 import { getStaff, scheduleInterview, updateInterview } from '@/services/interviews'
 import { toDateInput } from '@/utils/format'
-import type { Interview, InterviewFormData, InterviewRequest, User } from '@/types'
+import FieldError from '@/components/FieldError.vue'
+import { getErrorMessage, getFieldErrors } from '@/utils/errors'
+import type { FieldErrors, Interview, InterviewFormData, InterviewRequest, User } from '@/types'
 
 const props = defineProps<{
   applicationId: number
@@ -30,6 +32,7 @@ const form = ref<InterviewFormData>({
   interviewerId: null,
 })
 const error = ref('')
+const errors = ref<FieldErrors>({})
 const saving = ref(false)
 
 if (props.interview) {
@@ -54,6 +57,7 @@ async function loadStaff() {
 
 async function save() {
   error.value = ''
+  errors.value = {}
   saving.value = true
   const request: InterviewRequest = {
     round: form.value.round,
@@ -70,8 +74,9 @@ async function save() {
       await scheduleInterview(props.applicationId, request)
     }
     emit('saved')
-  } catch (e: any) {
-    error.value = e.response?.data?.message || 'Could not save the interview'
+  } catch (e) {
+    errors.value = getFieldErrors(e)
+    error.value = getErrorMessage(e, 'Could not save the interview')
   }
   saving.value = false
 }
@@ -80,10 +85,11 @@ onMounted(loadStaff)
 </script>
 
 <template>
-  <form class="flex flex-col gap-4" @submit.prevent="save">
+  <form class="flex flex-col gap-4" novalidate @submit.prevent="save">
     <div class="flex flex-col gap-1">
       <label for="round">Round</label>
-      <InputText id="round" v-model="form.round" maxlength="100" placeholder="Technical round" required />
+      <InputText id="round" v-model="form.round" maxlength="100" placeholder="Technical round" />
+      <FieldError :text="errors.round" />
     </div>
     <div class="flex flex-col gap-1">
       <label for="interviewer">Interviewer</label>
@@ -95,23 +101,28 @@ onMounted(loadStaff)
         optionValue="id"
         placeholder="Pick a person"
       />
+      <FieldError :text="errors.interviewerId" />
     </div>
     <div class="flex flex-col gap-1">
       <label for="starts-at">Start</label>
-      <InputText id="starts-at" v-model="form.startsAt" type="datetime-local" :min="now" required />
+      <InputText id="starts-at" v-model="form.startsAt" type="datetime-local" :min="now" />
+      <FieldError :text="errors.startsAt" />
     </div>
     <div class="flex flex-col gap-1">
       <label for="minutes">Length (minutes)</label>
       <Select v-model="form.minutes" labelId="minutes" :options="lengths" />
+      <FieldError :text="errors.minutes" />
     </div>
     <div class="flex flex-col gap-1">
       <label for="mode">Mode</label>
       <Select v-model="form.mode" labelId="mode" :options="modes" optionLabel="label" optionValue="value" />
+      <FieldError :text="errors.mode" />
     </div>
     <div class="flex flex-col gap-1">
       <label v-if="form.mode === 'ONLINE'" for="place">Meet or Zoom link (optional)</label>
       <label v-else for="place">Address (optional)</label>
       <InputText id="place" v-model="form.meetingPlace" maxlength="500" />
+      <FieldError :text="errors.meetingPlace" />
     </div>
     <Message v-if="error" severity="error">{{ error }}</Message>
     <div class="flex justify-end gap-2">

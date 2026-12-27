@@ -2,9 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import LoginView from '@/views/LoginView.vue'
 import RegisterView from '@/views/RegisterView.vue'
-import StaffLayout from '@/layouts/StaffLayout.vue'
-import CandidateLayout from '@/layouts/CandidateLayout.vue'
-import PublicLayout from '@/layouts/PublicLayout.vue'
+import AppLayout from '@/layouts/AppLayout.vue'
 import CareersView from '@/views/CareersView.vue'
 import CareerJobView from '@/views/CareerJobView.vue'
 import DashboardView from '@/views/DashboardView.vue'
@@ -28,7 +26,7 @@ const router = createRouter({
     { path: '/register', component: RegisterView },
     {
       path: '/careers',
-      component: PublicLayout,
+      component: AppLayout,
       children: [
         { path: '', component: CareersView },
         { path: ':jobId', component: CareerJobView },
@@ -36,7 +34,7 @@ const router = createRouter({
     },
     {
       path: '/my',
-      component: CandidateLayout,
+      component: AppLayout,
       redirect: '/my/applications',
       meta: { candidateOnly: true },
       children: [
@@ -47,7 +45,7 @@ const router = createRouter({
     },
     {
       path: '/',
-      component: StaffLayout,
+      component: AppLayout,
       redirect: '/dashboard',
       meta: { staffOnly: true },
       children: [

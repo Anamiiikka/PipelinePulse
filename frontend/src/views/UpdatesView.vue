@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import Card from 'primevue/card'
 import Message from 'primevue/message'
 import Tag from 'primevue/tag'
 import { getMyUpdates, markUpdatesSeen } from '@/services/updates'
@@ -33,10 +34,14 @@ onMounted(loadUpdates)
   <p v-else-if="loading">Loading...</p>
   <p v-else-if="updates.length === 0">You have no updates yet.</p>
   <ul class="flex flex-col gap-3">
-    <li v-for="update in updates" :key="update.id" class="rounded-lg bg-white p-4 shadow">
-      <Tag v-if="!update.seenAt" value="New" severity="success" class="mb-1" />
-      <p>{{ update.message }}</p>
-      <p class="text-sm text-slate-500">{{ formatDate(update.createdAt) }}</p>
+    <li v-for="update in updates" :key="update.id">
+      <Card>
+        <template #content>
+          <Tag v-if="!update.seenAt" value="New" severity="success" class="mb-1" />
+          <p>{{ update.message }}</p>
+          <p class="text-sm text-slate-500">{{ formatDate(update.createdAt) }}</p>
+        </template>
+      </Card>
     </li>
   </ul>
 </template>

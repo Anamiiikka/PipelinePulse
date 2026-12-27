@@ -43,7 +43,9 @@ public class ApplicationService {
         Application application = new Application();
         application.setCandidate(candidate);
         application.setJob(job);
-        application.setCoverNote(request.getCoverNote());
+        if (request.getCoverNote() != null && !request.getCoverNote().isBlank()) {
+            application.setCoverNote(request.getCoverNote().trim());
+        }
         application.setCreatedAt(Instant.now());
         stageService.changeStage(application, Stage.SOURCED, "Application submitted", user);
         candidateUpdateService.saveApplied(application);

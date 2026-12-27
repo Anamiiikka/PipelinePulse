@@ -2,16 +2,19 @@
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import Button from 'primevue/button'
+import Card from 'primevue/card'
 import Message from 'primevue/message'
 import Tag from 'primevue/tag'
 import Textarea from 'primevue/textarea'
 import { apply, getMyApplications } from '@/services/applications'
 import { getOpenJob } from '@/services/jobs'
 import { useAuthStore } from '@/stores/auth'
+import { useUpdatesStore } from '@/stores/updates'
 import type { Job } from '@/types'
 
 const route = useRoute()
 const auth = useAuthStore()
+const updates = useUpdatesStore()
 const job = ref<Job | null>(null)
 const coverNote = ref('')
 const applied = ref(false)
@@ -45,6 +48,7 @@ async function sendApplication() {
   try {
     await apply(Number(route.params.jobId), coverNote.value)
     applied.value = true
+    updates.loadUnread()
   } catch (e: any) {
     error.value = e.response?.data?.message || 'Could not send your application'
   }
@@ -58,31 +62,35 @@ onMounted(loadJob)
   <RouterLink to="/careers" class="text-primary">Back to open jobs</RouterLink>
   <Message v-if="error" severity="error" class="mt-4">{{ error }}</Message>
 
-  <div v-if="job" class="mt-4 flex flex-col gap-4 rounded-lg bg-white p-6 shadow">
-    <div>
-      <h1 class="text-2xl font-semibold text-slate-800">{{ job.title }}</h1>
-      <p class="text-slate-600">{{ job.location }}</p>
-    </div>
-    <p class="whitespace-pre-line">{{ job.description }}</p>
-    <div class="flex flex-wrap gap-1">
-      <Tag v-for="skill in job.skills" :key="skill.id" :value="skill.name" severity="secondary" />
-    </div>
+  <Card v-if="job" class="mt-4">
+    <template #content>
+      <div class="flex flex-col gap-4">
+        <div>
+          <h1 class="text-2xl font-semibold text-slate-800">{{ job.title }}</h1>
+          <p class="text-slate-600">{{ job.location }}</p>
+        </div>
+        <p class="whitespace-pre-line">{{ job.description }}</p>
+        <div class="flex flex-wrap gap-1">
+          <Tag v-for="skill in job.skills" :key="skill.id" :value="skill.name" severity="secondary" />
+        </div>
 
-    <Message v-if="applied" severity="success">
-      You have applied to this job. <RouterLink to="/my/applications" class="underline">See my applications</RouterLink>
-    </Message>
-    <form v-else-if="auth.isCandidate" class="flex flex-col gap-2" @submit.prevent="sendApplication">
-      <label for="cover-note">Cover note (optional)</label>
-      <Textarea id="cover-note" v-model="coverNote" rows="4" maxlength="1000" />
-      <Button type="submit" label="Apply" class="self-start" :loading="saving" />
-    </form>
-    <div v-else-if="!auth.user" class="flex gap-4">
-      <RouterLink :to="{ path: '/login', query: { redirect: route.path } }" class="text-primary">
-        Log in to apply
-      </RouterLink>
-      <RouterLink :to="{ path: '/register', query: { redirect: route.path } }" class="text-primary">
-        Sign up to apply
-      </RouterLink>
-    </div>
-  </div>
+        <Message v-if="applied" severity="success">
+          You have applied to this job. <RouterLink to="/my/applications" class="underline">See my applications</RouterLink>
+        </Message>
+        <form v-else-if="auth.isCandidate" class="flex flex-col gap-2" @submit.prevent="sendApplication">
+          <label for="cover-note">Cover note (optional)</label>
+          <Textarea id="cover-note" v-model="coverNote" rows="4" maxlength="1000" />
+          <Button type="submit" label="Apply" class="self-start" :loading="saving" />
+        </form>
+        <div v-else-if="!auth.user" class="flex gap-4">
+          <RouterLink :to="{ path: '/login', query: { redirect: route.path } }" class="text-primary">
+            Log in to apply
+          </RouterLink>
+          <RouterLink :to="{ path: '/register', query: { redirect: route.path } }" class="text-primary">
+            Sign up to apply
+          </RouterLink>
+        </div>
+      </div>
+    </template>
+  </Card>
 </template>

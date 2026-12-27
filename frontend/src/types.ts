@@ -215,3 +215,7 @@ export interface FeedbackFormData {
   recommendation: Recommendation | null
   comments: string
 }
+
+export interface FieldErrors {
+  [field: string]: string
+}
