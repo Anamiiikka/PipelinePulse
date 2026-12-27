@@ -16,3 +16,11 @@ export function updateJob(id: number, job: JobFormData) {
 export function changeJobStatus(id: number, status: JobStatus) {
   return api.patch(`/jobs/${id}/status`, { status })
 }
+
+export function getOpenJobs() {
+  return api.get<Job[]>('/public/jobs')
+}
+
+export function getOpenJob(id: number) {
+  return api.get<Job>(`/public/jobs/${id}`)
+}

@@ -16,7 +16,7 @@ export const useAuthStore = defineStore('auth', {
         return '/jobs'
       }
       if (this.isCandidate) {
-        return '/my/profile'
+        return '/my/applications'
       }
       return '/login'
     },

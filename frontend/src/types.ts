@@ -1,5 +1,7 @@
 export type Role = 'ADMIN' | 'RECRUITER' | 'CANDIDATE'
+export type Stage = 'SOURCED' | 'SCREENED' | 'SUBMITTED' | 'INTERVIEW' | 'OFFER' | 'PLACED' | 'REJECTED'
 export type JobStatus = 'OPEN' | 'CLOSED'
+export type ActivityType = 'NOTE' | 'CALL'
 
 export interface User {
   id: number
@@ -41,6 +43,56 @@ export interface CandidatePage {
   total: number
 }
 
+export interface Application {
+  id: number
+  candidateName: string
+  jobTitle: string
+  stage: Stage
+  stageEnteredAt: string
+  createdAt: string
+}
+
+export interface ApplicationDetail {
+  id: number
+  stage: Stage
+  stageEnteredAt: string
+  coverNote: string | null
+  createdAt: string
+  candidate: Candidate
+  job: Job
+}
+
+export interface StageChange {
+  id: number
+  fromStage: Stage | null
+  toStage: Stage
+  reason: string | null
+  changedAt: string
+  changedBy: string
+}
+
+export interface Activity {
+  id: number
+  type: ActivityType
+  text: string
+  createdBy: string
+  createdAt: string
+}
+
+export interface MyApplication {
+  id: number
+  jobId: number
+  jobTitle: string
+  location: string
+  status: string
+  createdAt: string
+}
+
+export interface ApplicationFilters {
+  jobId: number | null
+  stage: Stage | null
+}
+
 export interface CandidateFilters {
   search: string
   skillId: number | null
@@ -71,4 +123,9 @@ export interface RecruiterFormData {
   name: string
   email: string
   password: string
+}
+
+export interface ActivityFormData {
+  type: ActivityType
+  text: string
 }

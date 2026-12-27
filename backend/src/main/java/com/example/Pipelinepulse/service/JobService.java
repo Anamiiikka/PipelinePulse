@@ -36,6 +36,22 @@ public class JobService {
         return JobResponse.from(findJob(id));
     }
 
+    public List<JobResponse> getOpenJobs() {
+        List<JobResponse> result = new ArrayList<>();
+        for (Job job : jobRepository.findByStatusOrderByCreatedAtDesc(JobStatus.OPEN)) {
+            result.add(JobResponse.from(job));
+        }
+        return result;
+    }
+
+    public JobResponse getOpenJob(Long id) {
+        Job job = findJob(id);
+        if (job.getStatus() != JobStatus.OPEN) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "This job is closed");
+        }
+        return JobResponse.from(job);
+    }
+
     public JobResponse create(JobRequest request, User user) {
         Job job = new Job();
         job.setCreatedBy(user);

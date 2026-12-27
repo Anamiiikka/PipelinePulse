@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
@@ -8,6 +8,7 @@ import ProfileFields from '@/components/ProfileFields.vue'
 import { useAuthStore } from '@/stores/auth'
 import type { RegisterFormData } from '@/types'
 
+const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
 
@@ -28,7 +29,11 @@ async function register() {
   loading.value = true
   try {
     await auth.register(form.value)
-    router.push(auth.home)
+    if (route.query.redirect) {
+      router.push(String(route.query.redirect))
+    } else {
+      router.push('/careers')
+    }
   } catch (e: any) {
     error.value = e.response?.data?.message || 'Something went wrong'
   }
@@ -63,7 +68,10 @@ async function register() {
       <ProfileFields v-model="form" />
       <Message v-if="error" severity="error">{{ error }}</Message>
       <Button type="submit" label="Sign up" :loading="loading" />
-      <p class="text-sm">Already have an account? <RouterLink to="/login" class="text-primary">Log in</RouterLink></p>
+      <p class="text-sm">
+        Already have an account?
+        <RouterLink :to="{ path: '/login', query: { redirect: route.query.redirect } }" class="text-primary">Log in</RouterLink>
+      </p>
     </form>
   </main>
 </template>

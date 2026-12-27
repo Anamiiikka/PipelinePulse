@@ -24,7 +24,11 @@ async function login() {
   loading.value = true
   try {
     await auth.login(email.value, password.value)
-    router.push(auth.home)
+    if (auth.isCandidate && route.query.redirect) {
+      router.push(String(route.query.redirect))
+    } else {
+      router.push(auth.home)
+    }
   } catch (e: any) {
     error.value = e.response?.data?.message || 'Something went wrong'
   }
@@ -46,7 +50,13 @@ async function login() {
         <InputText id="password" v-model="password" type="password" autocomplete="current-password" required />
       </div>
       <Button type="submit" label="Log in" :loading="loading" />
-      <p class="text-sm">New here? <RouterLink to="/register" class="text-primary">Create an account</RouterLink></p>
+      <p class="text-sm">
+        New here?
+        <RouterLink :to="{ path: '/register', query: { redirect: route.query.redirect } }" class="text-primary">
+          Create an account
+        </RouterLink>
+      </p>
+      <RouterLink to="/careers" class="text-sm text-primary">See open jobs</RouterLink>
     </form>
   </main>
 </template>

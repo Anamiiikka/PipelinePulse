@@ -6,16 +6,19 @@ import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import Message from 'primevue/message'
 import Tag from 'primevue/tag'
+import ApplicationsTable from '@/components/ApplicationsTable.vue'
 import ResetPasswordForm from '@/components/ResetPasswordForm.vue'
+import { getCandidateApplications } from '@/services/applications'
 import { getCandidate } from '@/services/candidates'
 import { changeUserActive } from '@/services/users'
 import { useAuthStore } from '@/stores/auth'
-import type { Candidate } from '@/types'
+import type { Application, Candidate } from '@/types'
 
 const route = useRoute()
 const toast = useToast()
 const auth = useAuthStore()
 const candidate = ref<Candidate | null>(null)
+const applications = ref<Application[]>([])
 const error = ref('')
 const showReset = ref(false)
 
@@ -23,6 +26,8 @@ async function loadCandidate() {
   try {
     const response = await getCandidate(Number(route.params.id))
     candidate.value = response.data
+    const applicationsResponse = await getCandidateApplications(Number(route.params.id))
+    applications.value = applicationsResponse.data
   } catch (e: any) {
     error.value = e.response?.data?.message || 'Could not load the candidate'
   }
@@ -78,6 +83,11 @@ onMounted(loadCandidate)
     <div class="mt-2 flex flex-wrap gap-1">
       <Tag v-for="skill in candidate.skills" :key="skill.id" :value="skill.name" severity="secondary" />
     </div>
+  </div>
+
+  <div v-if="candidate" class="mt-4">
+    <h2 class="mb-2 text-lg font-semibold">Applications</h2>
+    <ApplicationsTable :applications="applications" />
   </div>
 
   <Dialog v-model:visible="showReset" modal header="Reset password" class="w-full max-w-md">

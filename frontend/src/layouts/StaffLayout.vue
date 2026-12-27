@@ -19,6 +19,7 @@ async function logout() {
       <nav class="flex flex-1 gap-4">
         <RouterLink to="/jobs" active-class="font-semibold text-primary">Jobs</RouterLink>
         <RouterLink to="/candidates" active-class="font-semibold text-primary">Candidates</RouterLink>
+        <RouterLink to="/pipeline" active-class="font-semibold text-primary">Pipeline</RouterLink>
         <RouterLink v-if="auth.isAdmin" to="/team" active-class="font-semibold text-primary">Team</RouterLink>
       </nav>
       <span class="text-sm text-slate-600">{{ auth.user?.name }}</span>

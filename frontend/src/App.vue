@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 import { useToast } from 'primevue/usetoast'
+import ConfirmDialog from 'primevue/confirmdialog'
 import Toast from 'primevue/toast'
 import api from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
@@ -24,5 +25,6 @@ api.interceptors.response.use(null, (error) => {
 
 <template>
   <Toast />
+  <ConfirmDialog />
   <RouterView />
 </template>

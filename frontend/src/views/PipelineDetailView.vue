@@ -1,0 +1,163 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
+import { useConfirm } from 'primevue/useconfirm'
+import { useToast } from 'primevue/usetoast'
+import Button from 'primevue/button'
+import InputText from 'primevue/inputtext'
+import Message from 'primevue/message'
+import Select from 'primevue/select'
+import Tag from 'primevue/tag'
+import ActivityPanel from '@/components/ActivityPanel.vue'
+import StageHistory from '@/components/StageHistory.vue'
+import { changeStage, getApplication, getHistory, moveToNextStage } from '@/services/applications'
+import { formatDate, stageLabel, stages } from '@/utils/format'
+import type { ApplicationDetail, Stage, StageChange } from '@/types'
+
+const route = useRoute()
+const confirm = useConfirm()
+const toast = useToast()
+const application = ref<ApplicationDetail | null>(null)
+const history = ref<StageChange[]>([])
+const newStage = ref<Stage | null>(null)
+const reason = ref('')
+const error = ref('')
+
+const isClosed = computed(() => {
+  if (!application.value) {
+    return false
+  }
+  return application.value.stage === 'PLACED' || application.value.stage === 'REJECTED'
+})
+
+async function loadApplication() {
+  try {
+    const response = await getApplication(Number(route.params.id))
+    application.value = response.data
+    const historyResponse = await getHistory(Number(route.params.id))
+    history.value = historyResponse.data
+  } catch (e: any) {
+    error.value = e.response?.data?.message || 'Could not load the application'
+  }
+}
+
+async function saveNextStage() {
+  try {
+    await moveToNextStage(Number(route.params.id))
+  } catch (e: any) {
+    toast.add({ severity: 'error', summary: e.response?.data?.message || 'Could not move the application', life: 3000 })
+  }
+  await loadApplication()
+}
+
+async function saveStage(stage: Stage, reasonText: string) {
+  try {
+    await changeStage(Number(route.params.id), stage, reasonText)
+    newStage.value = null
+    reason.value = ''
+  } catch (e: any) {
+    toast.add({ severity: 'error', summary: e.response?.data?.message || 'Could not change the stage', life: 3000 })
+  }
+  await loadApplication()
+}
+
+function askFirst(stage: Stage, action: () => void) {
+  confirm.require({
+    header: 'Final decision',
+    message: `Move this application to ${stageLabel(stage)}?`,
+    acceptLabel: 'Yes',
+    rejectLabel: 'Cancel',
+    accept: action,
+  })
+}
+
+function onNext() {
+  if (application.value && application.value.stage === 'OFFER') {
+    askFirst('PLACED', saveNextStage)
+  } else {
+    saveNextStage()
+  }
+}
+
+function onReject() {
+  askFirst('REJECTED', () => saveStage('REJECTED', 'Rejected by recruiter'))
+}
+
+function onChangeStage() {
+  if (!newStage.value) {
+    return
+  }
+  if (newStage.value === 'PLACED' || newStage.value === 'REJECTED') {
+    askFirst(newStage.value, () => saveStage(newStage.value as Stage, reason.value))
+  } else {
+    saveStage(newStage.value, reason.value)
+  }
+}
+
+onMounted(loadApplication)
+</script>
+
+<template>
+  <RouterLink to="/pipeline" class="text-primary">Back to pipeline</RouterLink>
+  <Message v-if="error" severity="error" class="mt-4">{{ error }}</Message>
+
+  <div v-if="application" class="mt-4 flex flex-col gap-4">
+    <div class="rounded-lg bg-white p-6 shadow">
+      <div class="flex flex-wrap items-center gap-3">
+        <h1 class="text-2xl font-semibold text-slate-800">{{ application.candidate.name }}</h1>
+        <Tag :value="stageLabel(application.stage)" severity="info" />
+        <div v-if="!isClosed" class="ml-auto flex gap-2">
+          <Button label="Move to next stage" @click="onNext" />
+          <Button label="Reject" severity="danger" @click="onReject" />
+        </div>
+      </div>
+      <p class="mt-1 text-slate-600">
+        Applied on {{ formatDate(application.createdAt) }}, in this stage since
+        {{ formatDate(application.stageEnteredAt) }}
+      </p>
+      <form class="mt-4 flex flex-wrap gap-2" @submit.prevent="onChangeStage">
+        <Select
+          v-model="newStage"
+          :options="stages"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Pick any stage"
+          class="w-48"
+        />
+        <InputText v-model="reason" placeholder="Reason (optional)" maxlength="255" class="w-64" />
+        <Button type="submit" label="Change stage" severity="secondary" :disabled="!newStage" />
+      </form>
+    </div>
+
+    <div class="grid gap-4 md:grid-cols-2">
+      <div class="rounded-lg bg-white p-6 shadow">
+        <h2 class="mb-3 text-lg font-semibold">Candidate</h2>
+        <p>Email: {{ application.candidate.email }}</p>
+        <p>Phone: {{ application.candidate.phone }}</p>
+        <p>Experience: {{ application.candidate.experienceYears }} years</p>
+        <p>
+          Resume:
+          <a :href="application.candidate.resumeLink" target="_blank" rel="noopener" class="text-primary">Open resume</a>
+        </p>
+        <div class="mt-2 flex flex-wrap gap-1">
+          <Tag v-for="skill in application.candidate.skills" :key="skill.id" :value="skill.name" severity="secondary" />
+        </div>
+        <template v-if="application.coverNote">
+          <h3 class="mt-4 font-semibold">Cover note</h3>
+          <p class="whitespace-pre-line">{{ application.coverNote }}</p>
+        </template>
+      </div>
+      <div class="rounded-lg bg-white p-6 shadow">
+        <h2 class="mb-3 text-lg font-semibold">Job</h2>
+        <p class="font-medium">{{ application.job.title }}</p>
+        <p class="text-slate-600">{{ application.job.location }}</p>
+        <p class="mt-2 whitespace-pre-line">{{ application.job.description }}</p>
+        <div class="mt-2 flex flex-wrap gap-1">
+          <Tag v-for="skill in application.job.skills" :key="skill.id" :value="skill.name" severity="secondary" />
+        </div>
+      </div>
+      <StageHistory :history="history" />
+      <ActivityPanel :applicationId="application.id" />
+    </div>
+  </div>
+</template>

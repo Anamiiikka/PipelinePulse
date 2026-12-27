@@ -1,0 +1,37 @@
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import { useToast } from 'primevue/usetoast'
+import Column from 'primevue/column'
+import DataTable from 'primevue/datatable'
+import { getMyApplications } from '@/services/applications'
+import { formatDate } from '@/utils/format'
+import type { MyApplication } from '@/types'
+
+const toast = useToast()
+const applications = ref<MyApplication[]>([])
+const loading = ref(true)
+
+async function loadApplications() {
+  try {
+    const response = await getMyApplications()
+    applications.value = response.data
+  } catch {
+    toast.add({ severity: 'error', summary: 'Could not load your applications', life: 3000 })
+  }
+  loading.value = false
+}
+
+onMounted(loadApplications)
+</script>
+
+<template>
+  <h1 class="mb-4 text-2xl font-semibold text-slate-800">My applications</h1>
+  <DataTable :value="applications" :loading="loading">
+    <template #empty>You haven't applied to any jobs yet.</template>
+    <Column field="jobTitle" header="Job" />
+    <Column field="location" header="Location" />
+    <Column header="Applied on">
+      <template #body="{ data }">{{ formatDate(data.createdAt) }}</template>
+    </Column>
+  </DataTable>
+</template>

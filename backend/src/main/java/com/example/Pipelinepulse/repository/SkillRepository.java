@@ -9,5 +9,7 @@ public interface SkillRepository extends JpaRepository<Skill, Long> {
 
     List<Skill> findAllByOrderByName();
 
+    Skill findByName(String name);
+
     boolean existsByName(String name);
 }

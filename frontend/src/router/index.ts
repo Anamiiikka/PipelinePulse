@@ -4,10 +4,16 @@ import LoginView from '@/views/LoginView.vue'
 import RegisterView from '@/views/RegisterView.vue'
 import StaffLayout from '@/layouts/StaffLayout.vue'
 import CandidateLayout from '@/layouts/CandidateLayout.vue'
+import PublicLayout from '@/layouts/PublicLayout.vue'
+import CareersView from '@/views/CareersView.vue'
+import CareerJobView from '@/views/CareerJobView.vue'
 import JobsView from '@/views/JobsView.vue'
 import CandidatesView from '@/views/CandidatesView.vue'
 import CandidateDetailView from '@/views/CandidateDetailView.vue'
+import PipelineView from '@/views/PipelineView.vue'
+import PipelineDetailView from '@/views/PipelineDetailView.vue'
 import TeamView from '@/views/TeamView.vue'
+import MyApplicationsView from '@/views/MyApplicationsView.vue'
 import ProfileView from '@/views/ProfileView.vue'
 
 const router = createRouter({
@@ -16,11 +22,22 @@ const router = createRouter({
     { path: '/login', component: LoginView },
     { path: '/register', component: RegisterView },
     {
+      path: '/careers',
+      component: PublicLayout,
+      children: [
+        { path: '', component: CareersView },
+        { path: ':jobId', component: CareerJobView },
+      ],
+    },
+    {
       path: '/my',
       component: CandidateLayout,
-      redirect: '/my/profile',
+      redirect: '/my/applications',
       meta: { candidateOnly: true },
-      children: [{ path: 'profile', component: ProfileView }],
+      children: [
+        { path: 'applications', component: MyApplicationsView },
+        { path: 'profile', component: ProfileView },
+      ],
     },
     {
       path: '/',
@@ -31,6 +48,8 @@ const router = createRouter({
         { path: 'jobs', component: JobsView },
         { path: 'candidates', component: CandidatesView },
         { path: 'candidates/:id', component: CandidateDetailView },
+        { path: 'pipeline', component: PipelineView },
+        { path: 'pipeline/:id', component: PipelineDetailView },
         { path: 'team', component: TeamView, meta: { adminOnly: true } },
       ],
     },
