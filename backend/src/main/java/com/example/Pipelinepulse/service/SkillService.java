@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -18,7 +19,11 @@ public class SkillService {
     private final SkillRepository skillRepository;
 
     public List<SkillResponse> getAll() {
-        return skillRepository.findAllByOrderByName().stream().map(SkillResponse::from).toList();
+        List<SkillResponse> result = new ArrayList<>();
+        for (Skill skill : skillRepository.findAllByOrderByName()) {
+            result.add(SkillResponse.from(skill));
+        }
+        return result;
     }
 
     public SkillResponse create(SkillRequest request) {

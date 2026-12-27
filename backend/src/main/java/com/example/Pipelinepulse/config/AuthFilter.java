@@ -33,8 +33,9 @@ public class AuthFilter extends OncePerRequestFilter {
         if (cookie != null) {
             User user = authService.getUserFromToken(cookie.getValue());
             if (user != null) {
-                var authorities = List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole()));
-                var authentication = new UsernamePasswordAuthenticationToken(user, null, authorities);
+                SimpleGrantedAuthority role = new SimpleGrantedAuthority("ROLE_" + user.getRole());
+                UsernamePasswordAuthenticationToken authentication =
+                        new UsernamePasswordAuthenticationToken(user, null, List.of(role));
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
         }

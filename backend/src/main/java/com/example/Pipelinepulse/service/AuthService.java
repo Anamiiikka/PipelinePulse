@@ -36,7 +36,6 @@ public class AuthService {
         return user;
     }
 
-    // Returns null when the token can't be used
     public User getUserFromToken(String token) {
         Claims claims;
         try {
@@ -51,7 +50,6 @@ public class AuthService {
         if (user == null || !user.isActive()) {
             return null;
         }
-        // The token time has no milliseconds, so remove them here before comparing
         Instant passwordChangedAt = user.getPasswordChangedAt().truncatedTo(ChronoUnit.SECONDS);
         if (claims.getIssuedAt().toInstant().isBefore(passwordChangedAt)) {
             return null;
@@ -62,14 +60,15 @@ public class AuthService {
     @Transactional
     public void logout(String token) {
         revokedTokenRepository.deleteByExpiresAtBefore(Instant.now());
+        Claims claims;
         try {
-            Claims claims = jwtService.readToken(token);
-            RevokedToken revokedToken = new RevokedToken();
-            revokedToken.setTokenId(claims.getId());
-            revokedToken.setExpiresAt(claims.getExpiration().toInstant());
-            revokedTokenRepository.save(revokedToken);
+            claims = jwtService.readToken(token);
         } catch (JwtException | IllegalArgumentException e) {
-            // Token is already expired or not valid, so there is nothing to block
+            return;
         }
+        RevokedToken revokedToken = new RevokedToken();
+        revokedToken.setTokenId(claims.getId());
+        revokedToken.setExpiresAt(claims.getExpiration().toInstant());
+        revokedTokenRepository.save(revokedToken);
     }
 }

@@ -30,3 +30,9 @@ export interface JobFormData {
   location: string
   skillIds: number[]
 }
+
+export interface RecruiterFormData {
+  name: string
+  email: string
+  password: string
+}

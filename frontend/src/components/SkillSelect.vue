@@ -14,8 +14,12 @@ const skills = ref<Skill[]>([])
 const newSkill = ref('')
 
 async function loadSkills() {
-  const response = await getSkills()
-  skills.value = response.data
+  try {
+    const response = await getSkills()
+    skills.value = response.data
+  } catch {
+    toast.add({ severity: 'error', summary: 'Could not load skills', life: 3000 })
+  }
 }
 
 async function addSkill() {

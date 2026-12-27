@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -24,7 +25,11 @@ public class JobService {
     private final SkillRepository skillRepository;
 
     public List<JobResponse> getAll() {
-        return jobRepository.findAllByOrderByCreatedAtDesc().stream().map(JobResponse::from).toList();
+        List<JobResponse> result = new ArrayList<>();
+        for (Job job : jobRepository.findAllByOrderByCreatedAtDesc()) {
+            result.add(JobResponse.from(job));
+        }
+        return result;
     }
 
     public JobResponse getOne(Long id) {
@@ -58,7 +63,10 @@ public class JobService {
     }
 
     private Job findJob(Long id) {
-        return jobRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Job not found"));
+        Job job = jobRepository.findById(id).orElse(null);
+        if (job == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Job not found");
+        }
+        return job;
     }
 }

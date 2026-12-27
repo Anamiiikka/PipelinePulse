@@ -8,6 +8,7 @@ export const useAuthStore = defineStore('auth', {
     checked: false,
   }),
   getters: {
+    isAdmin: (state) => state.user?.role === 'ADMIN',
     isStaff: (state) => state.user?.role === 'ADMIN' || state.user?.role === 'RECRUITER',
   },
   actions: {
