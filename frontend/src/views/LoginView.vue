@@ -12,15 +12,19 @@ const auth = useAuthStore()
 
 const email = ref('')
 const password = ref('')
-const error = ref(route.query.expired ? 'Session expired. Please log in again.' : '')
+const error = ref('')
 const loading = ref(false)
+
+if (route.query.expired) {
+  error.value = 'Session expired. Please log in again.'
+}
 
 async function login() {
   error.value = ''
   loading.value = true
   try {
     await auth.login(email.value, password.value)
-    router.push('/jobs')
+    router.push(auth.home)
   } catch (e: any) {
     error.value = e.response?.data?.message || 'Something went wrong'
   }
@@ -42,6 +46,7 @@ async function login() {
         <InputText id="password" v-model="password" type="password" autocomplete="current-password" required />
       </div>
       <Button type="submit" label="Log in" :loading="loading" />
+      <p class="text-sm">New here? <RouterLink to="/register" class="text-primary">Create an account</RouterLink></p>
     </form>
   </main>
 </template>

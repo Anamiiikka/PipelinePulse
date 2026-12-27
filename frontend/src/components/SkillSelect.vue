@@ -4,9 +4,12 @@ import { useToast } from 'primevue/usetoast'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import MultiSelect from 'primevue/multiselect'
-import { createSkill, getSkills } from '@/services/skills'
+import { createSkill, getPublicSkills, getSkills } from '@/services/skills'
 import type { Skill } from '@/types'
 
+const props = defineProps<{
+  canAdd?: boolean
+}>()
 const selected = defineModel<number[]>({ default: () => [] })
 
 const toast = useToast()
@@ -15,7 +18,12 @@ const newSkill = ref('')
 
 async function loadSkills() {
   try {
-    const response = await getSkills()
+    let response
+    if (props.canAdd) {
+      response = await getSkills()
+    } else {
+      response = await getPublicSkills()
+    }
     skills.value = response.data
   } catch {
     toast.add({ severity: 'error', summary: 'Could not load skills', life: 3000 })
@@ -29,7 +37,7 @@ async function addSkill() {
   try {
     const response = await createSkill(newSkill.value)
     await loadSkills()
-    selected.value = [...selected.value, response.data.id]
+    selected.value = selected.value.concat(response.data.id)
     newSkill.value = ''
   } catch (e: any) {
     toast.add({ severity: 'error', summary: e.response?.data?.message || 'Could not add skill', life: 3000 })
@@ -50,7 +58,7 @@ onMounted(loadSkills)
       filter
       placeholder="Select skills"
     />
-    <div class="flex gap-2">
+    <div v-if="canAdd" class="flex gap-2">
       <InputText
         v-model="newSkill"
         class="flex-1"

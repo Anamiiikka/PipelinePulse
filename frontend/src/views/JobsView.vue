@@ -8,13 +8,14 @@ import Dialog from 'primevue/dialog'
 import Tag from 'primevue/tag'
 import JobForm from '@/components/JobForm.vue'
 import { changeJobStatus, getJobs } from '@/services/jobs'
-import type { Job } from '@/types'
+import type { Job, JobStatus } from '@/types'
 
 const toast = useToast()
 const jobs = ref<Job[]>([])
 const loading = ref(true)
 const showForm = ref(false)
 const selectedJob = ref<Job | null>(null)
+const formTitle = ref('')
 
 async function loadJobs() {
   loading.value = true
@@ -29,6 +30,11 @@ async function loadJobs() {
 
 function openForm(job: Job | null) {
   selectedJob.value = job
+  if (job) {
+    formTitle.value = 'Edit job'
+  } else {
+    formTitle.value = 'New job'
+  }
   showForm.value = true
 }
 
@@ -37,9 +43,9 @@ function onSaved() {
   loadJobs()
 }
 
-async function toggleStatus(job: Job) {
+async function changeStatus(job: Job, status: JobStatus) {
   try {
-    await changeJobStatus(job.id, job.status === 'OPEN' ? 'CLOSED' : 'OPEN')
+    await changeJobStatus(job.id, status)
     loadJobs()
   } catch {
     toast.add({ severity: 'error', summary: 'Could not change the status', life: 3000 })
@@ -68,7 +74,8 @@ onMounted(loadJobs)
     </Column>
     <Column header="Status">
       <template #body="{ data }">
-        <Tag :value="data.status" :severity="data.status === 'OPEN' ? 'success' : 'danger'" />
+        <Tag v-if="data.status === 'OPEN'" value="OPEN" severity="success" />
+        <Tag v-else value="CLOSED" severity="danger" />
       </template>
     </Column>
     <Column header="Actions">
@@ -76,11 +83,13 @@ onMounted(loadJobs)
         <div class="flex gap-2">
           <Button label="Edit" size="small" severity="secondary" @click="openForm(data)" />
           <Button
-            :label="data.status === 'OPEN' ? 'Close' : 'Reopen'"
+            v-if="data.status === 'OPEN'"
+            label="Close"
             size="small"
             severity="secondary"
-            @click="toggleStatus(data)"
+            @click="changeStatus(data, 'CLOSED')"
           />
+          <Button v-else label="Reopen" size="small" severity="secondary" @click="changeStatus(data, 'OPEN')" />
         </div>
       </template>
     </Column>
@@ -89,7 +98,7 @@ onMounted(loadJobs)
   <Dialog
     v-model:visible="showForm"
     modal
-    :header="selectedJob ? 'Edit job' : 'New job'"
+    :header="formTitle"
     class="w-full max-w-lg"
   >
     <JobForm :job="selectedJob" @saved="onSaved" @cancel="showForm = false" />

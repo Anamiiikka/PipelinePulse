@@ -32,12 +32,12 @@ public class UserController {
 
     @PatchMapping("/{id}/active")
     public UserResponse changeActive(@PathVariable Long id, @Valid @RequestBody ActiveRequest request) {
-        return userService.changeActive(id, request.active());
+        return userService.changeActive(id, request.getActive());
     }
 
     @PutMapping("/{id}/password")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void resetPassword(@PathVariable Long id, @Valid @RequestBody PasswordRequest request) {
-        userService.resetPassword(id, request.password());
+        userService.resetPassword(id, request.getPassword());
     }
 }

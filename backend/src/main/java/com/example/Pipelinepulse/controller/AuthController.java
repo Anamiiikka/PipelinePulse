@@ -2,9 +2,11 @@ package com.example.Pipelinepulse.controller;
 
 import com.example.Pipelinepulse.config.AuthFilter;
 import com.example.Pipelinepulse.dto.LoginRequest;
+import com.example.Pipelinepulse.dto.RegisterRequest;
 import com.example.Pipelinepulse.dto.UserResponse;
 import com.example.Pipelinepulse.entity.User;
 import com.example.Pipelinepulse.service.AuthService;
+import com.example.Pipelinepulse.service.CandidateService;
 import com.example.Pipelinepulse.service.JwtService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +25,7 @@ import java.time.Duration;
 public class AuthController {
 
     private final AuthService authService;
+    private final CandidateService candidateService;
     private final JwtService jwtService;
 
     @Value("${app.cookie-secure}")
@@ -30,11 +33,12 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<UserResponse> login(@Valid @RequestBody LoginRequest request) {
-        User user = authService.login(request.email(), request.password());
-        String token = jwtService.createToken(user.getId());
-        return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, createCookie(token, JwtService.TOKEN_TIME))
-                .body(UserResponse.from(user));
+        return loginResponse(authService.login(request.getEmail(), request.getPassword()));
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<UserResponse> register(@Valid @RequestBody RegisterRequest request) {
+        return loginResponse(candidateService.register(request));
     }
 
     @PostMapping("/logout")
@@ -51,6 +55,13 @@ public class AuthController {
     @GetMapping("/me")
     public UserResponse me(@AuthenticationPrincipal User user) {
         return UserResponse.from(user);
+    }
+
+    private ResponseEntity<UserResponse> loginResponse(User user) {
+        String token = jwtService.createToken(user.getId());
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, createCookie(token, JwtService.TOKEN_TIME))
+                .body(UserResponse.from(user));
     }
 
     private String createCookie(String value, Duration maxAge) {

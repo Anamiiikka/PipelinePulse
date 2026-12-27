@@ -27,7 +27,7 @@ public class SkillService {
     }
 
     public SkillResponse create(SkillRequest request) {
-        String name = request.name().trim();
+        String name = request.getName().trim();
         if (skillRepository.existsByName(name)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This skill already exists");
         }

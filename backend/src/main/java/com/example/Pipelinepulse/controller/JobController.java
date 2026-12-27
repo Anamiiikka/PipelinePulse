@@ -43,6 +43,6 @@ public class JobController {
 
     @PatchMapping("/{id}/status")
     public JobResponse changeStatus(@PathVariable Long id, @Valid @RequestBody JobStatusRequest request) {
-        return jobService.changeStatus(id, request.status());
+        return jobService.changeStatus(id, request.getStatus());
     }
 }

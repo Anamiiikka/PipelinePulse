@@ -3,13 +3,24 @@ package com.example.Pipelinepulse.dto;
 import com.example.Pipelinepulse.entity.Job;
 import com.example.Pipelinepulse.entity.JobStatus;
 import com.example.Pipelinepulse.entity.Skill;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
-public record JobResponse(Long id, String title, String description, String location,
-                          JobStatus status, Instant createdAt, List<SkillResponse> skills) {
+@Getter
+@AllArgsConstructor
+public class JobResponse {
+
+    private Long id;
+    private String title;
+    private String description;
+    private String location;
+    private JobStatus status;
+    private Instant createdAt;
+    private List<SkillResponse> skills;
 
     public static JobResponse from(Job job) {
         List<SkillResponse> skills = new ArrayList<>();

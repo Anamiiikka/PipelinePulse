@@ -31,14 +31,14 @@ public class UserService {
     }
 
     public UserResponse addRecruiter(RecruiterRequest request) {
-        String email = request.email().trim().toLowerCase();
+        String email = request.getEmail().trim().toLowerCase();
         if (userRepository.existsByEmail(email)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with this email already exists.");
         }
         User user = new User();
-        user.setName(request.name().trim());
+        user.setName(request.getName().trim());
         user.setEmail(email);
-        user.setPasswordHash(passwordEncoder.encode(request.password()));
+        user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
         user.setRole(Role.RECRUITER);
         return UserResponse.from(userRepository.save(user));
     }

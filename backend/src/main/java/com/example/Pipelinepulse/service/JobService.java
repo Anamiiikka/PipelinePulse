@@ -56,10 +56,10 @@ public class JobService {
     }
 
     private void copyFields(JobRequest request, Job job) {
-        job.setTitle(request.title().trim());
-        job.setDescription(request.description().trim());
-        job.setLocation(request.location().trim());
-        job.setSkills(skillRepository.findAllById(request.skillIds()));
+        job.setTitle(request.getTitle().trim());
+        job.setDescription(request.getDescription().trim());
+        job.setLocation(request.getLocation().trim());
+        job.setSkills(skillRepository.findAllById(request.getSkillIds()));
     }
 
     private Job findJob(Long id) {

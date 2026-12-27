@@ -1,0 +1,69 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import Button from 'primevue/button'
+import InputText from 'primevue/inputtext'
+import Message from 'primevue/message'
+import ProfileFields from '@/components/ProfileFields.vue'
+import { useAuthStore } from '@/stores/auth'
+import type { RegisterFormData } from '@/types'
+
+const router = useRouter()
+const auth = useAuthStore()
+
+const form = ref<RegisterFormData>({
+  name: '',
+  email: '',
+  password: '',
+  phone: '',
+  experienceYears: 0,
+  resumeLink: '',
+  skillIds: [],
+})
+const error = ref('')
+const loading = ref(false)
+
+async function register() {
+  error.value = ''
+  loading.value = true
+  try {
+    await auth.register(form.value)
+    router.push(auth.home)
+  } catch (e: any) {
+    error.value = e.response?.data?.message || 'Something went wrong'
+  }
+  loading.value = false
+}
+</script>
+
+<template>
+  <main class="flex min-h-screen items-center justify-center bg-slate-50 p-4">
+    <form class="flex w-full max-w-md flex-col gap-4 rounded-lg bg-white p-6 shadow" @submit.prevent="register">
+      <h1 class="text-2xl font-semibold text-slate-800">Create your account</h1>
+      <div class="flex flex-col gap-1">
+        <label for="name">Name</label>
+        <InputText id="name" v-model="form.name" maxlength="100" autocomplete="name" required />
+      </div>
+      <div class="flex flex-col gap-1">
+        <label for="email">Email</label>
+        <InputText id="email" v-model="form.email" type="email" autocomplete="username" required />
+      </div>
+      <div class="flex flex-col gap-1">
+        <label for="password">Password</label>
+        <InputText
+          id="password"
+          v-model="form.password"
+          type="password"
+          minlength="8"
+          maxlength="72"
+          autocomplete="new-password"
+          required
+        />
+      </div>
+      <ProfileFields v-model="form" />
+      <Message v-if="error" severity="error">{{ error }}</Message>
+      <Button type="submit" label="Sign up" :loading="loading" />
+      <p class="text-sm">Already have an account? <RouterLink to="/login" class="text-primary">Log in</RouterLink></p>
+    </form>
+  </main>
+</template>

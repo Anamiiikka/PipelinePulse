@@ -14,11 +14,21 @@ const props = defineProps<{
 const emit = defineEmits(['saved', 'cancel'])
 
 const form = ref<JobFormData>({
-  title: props.job?.title || '',
-  description: props.job?.description || '',
-  location: props.job?.location || '',
-  skillIds: props.job ? props.job.skills.map((skill) => skill.id) : [],
+  title: '',
+  description: '',
+  location: '',
+  skillIds: [],
 })
+
+if (props.job) {
+  form.value.title = props.job.title
+  form.value.description = props.job.description
+  form.value.location = props.job.location
+  for (const skill of props.job.skills) {
+    form.value.skillIds.push(skill.id)
+  }
+}
+
 const error = ref('')
 const saving = ref(false)
 
@@ -56,7 +66,7 @@ async function save() {
     </div>
     <div class="flex flex-col gap-1">
       <span>Skills</span>
-      <SkillSelect v-model="form.skillIds" />
+      <SkillSelect v-model="form.skillIds" canAdd />
     </div>
     <div class="flex justify-end gap-2">
       <Button type="button" label="Cancel" severity="secondary" @click="emit('cancel')" />

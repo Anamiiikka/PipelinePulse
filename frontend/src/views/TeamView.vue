@@ -45,9 +45,9 @@ function onReset() {
   toast.add({ severity: 'success', summary: 'Password reset', life: 3000 })
 }
 
-async function toggleActive(user: User) {
+async function changeActive(user: User, active: boolean) {
   try {
-    await changeUserActive(user.id, !user.active)
+    await changeUserActive(user.id, active)
     loadRecruiters()
   } catch {
     toast.add({ severity: 'error', summary: 'Could not change the account', life: 3000 })
@@ -69,7 +69,8 @@ onMounted(loadRecruiters)
     <Column field="email" header="Email" />
     <Column header="Status">
       <template #body="{ data }">
-        <Tag :value="data.active ? 'Active' : 'Deactivated'" :severity="data.active ? 'success' : 'danger'" />
+        <Tag v-if="data.active" value="Active" severity="success" />
+        <Tag v-else value="Deactivated" severity="danger" />
       </template>
     </Column>
     <Column header="Actions">
@@ -77,11 +78,13 @@ onMounted(loadRecruiters)
         <div class="flex gap-2">
           <Button label="Reset password" size="small" severity="secondary" @click="openReset(data)" />
           <Button
-            :label="data.active ? 'Deactivate' : 'Reactivate'"
+            v-if="data.active"
+            label="Deactivate"
             size="small"
             severity="secondary"
-            @click="toggleActive(data)"
+            @click="changeActive(data, false)"
           />
+          <Button v-else label="Reactivate" size="small" severity="secondary" @click="changeActive(data, true)" />
         </div>
       </template>
     </Column>

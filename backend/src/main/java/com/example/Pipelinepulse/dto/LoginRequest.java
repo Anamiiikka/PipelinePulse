@@ -1,8 +1,16 @@
 package com.example.Pipelinepulse.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import lombok.Getter;
+import lombok.Setter;
 
-public record LoginRequest(
-        @NotBlank(message = "Email is required") String email,
-        @NotBlank(message = "Password is required") String password) {
+@Getter
+@Setter
+public class LoginRequest {
+
+    @NotBlank(message = "Email is required")
+    private String email;
+
+    @NotBlank(message = "Password is required")
+    private String password;
 }

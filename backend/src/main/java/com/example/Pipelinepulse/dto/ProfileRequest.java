@@ -1,0 +1,29 @@
+package com.example.Pipelinepulse.dto;
+
+import jakarta.validation.constraints.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.List;
+
+@Getter
+@Setter
+public class ProfileRequest {
+
+    @NotBlank(message = "Phone is required")
+    @Size(max = 20, message = "Phone is too long")
+    private String phone;
+
+    @NotNull(message = "Years of experience is required")
+    @Min(value = 0, message = "Years of experience can't be negative")
+    @Max(value = 60, message = "Years of experience is too high")
+    private Integer experienceYears;
+
+    @NotNull(message = "Resume link is required")
+    @Pattern(regexp = "https?://.+", message = "Resume link must start with http:// or https://")
+    @Size(max = 500, message = "Resume link is too long")
+    private String resumeLink;
+
+    @NotNull(message = "Skills are required")
+    private List<Long> skillIds;
+}
