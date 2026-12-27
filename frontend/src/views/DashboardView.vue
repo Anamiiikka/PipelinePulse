@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useToast } from 'primevue/usetoast'
+import InterviewLists from '@/components/InterviewLists.vue'
 import { getStageCounts } from '@/services/dashboard'
 import { stageLabel } from '@/utils/format'
 import type { StageCount } from '@/types'
@@ -28,5 +29,8 @@ onMounted(loadCounts)
       <p class="text-slate-600">{{ stageLabel(item.stage) }}</p>
       <p class="text-3xl font-semibold text-slate-800">{{ item.count }}</p>
     </div>
+  </div>
+  <div class="mt-6">
+    <InterviewLists />
   </div>
 </template>

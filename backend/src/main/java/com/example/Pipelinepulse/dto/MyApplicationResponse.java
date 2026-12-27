@@ -16,10 +16,12 @@ public class MyApplicationResponse {
     private String location;
     private String status;
     private Instant createdAt;
+    private MyInterviewResponse nextInterview;
 
-    public static MyApplicationResponse from(Application application, String status) {
+    public static MyApplicationResponse from(Application application, String status,
+                                             MyInterviewResponse nextInterview) {
         return new MyApplicationResponse(application.getId(), application.getJob().getId(),
                 application.getJob().getTitle(), application.getJob().getLocation(), status,
-                application.getCreatedAt());
+                application.getCreatedAt(), nextInterview);
     }
 }

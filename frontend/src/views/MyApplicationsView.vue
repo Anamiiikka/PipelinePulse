@@ -4,8 +4,9 @@ import { useToast } from 'primevue/usetoast'
 import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
 import Tag from 'primevue/tag'
+import MeetingPlace from '@/components/MeetingPlace.vue'
 import { getMyApplications } from '@/services/applications'
-import { formatDate } from '@/utils/format'
+import { formatDate, formatTime } from '@/utils/format'
 import type { MyApplication } from '@/types'
 
 const toast = useToast()
@@ -33,6 +34,15 @@ onMounted(loadApplications)
     <Column field="location" header="Location" />
     <Column header="Status">
       <template #body="{ data }"><Tag :value="data.status" severity="info" /></template>
+    </Column>
+    <Column header="Next interview">
+      <template #body="{ data }">
+        <div v-if="data.nextInterview">
+          <p>{{ data.nextInterview.round }}</p>
+          <p>{{ formatDate(data.nextInterview.startsAt) }} to {{ formatTime(data.nextInterview.endsAt) }}</p>
+          <p><MeetingPlace :mode="data.nextInterview.mode" :place="data.nextInterview.meetingPlace" /></p>
+        </div>
+      </template>
     </Column>
     <Column header="Applied on">
       <template #body="{ data }">{{ formatDate(data.createdAt) }}</template>

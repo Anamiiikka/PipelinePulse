@@ -15,6 +15,7 @@ import CandidatesView from '@/views/CandidatesView.vue'
 import CandidateDetailView from '@/views/CandidateDetailView.vue'
 import PipelineView from '@/views/PipelineView.vue'
 import PipelineDetailView from '@/views/PipelineDetailView.vue'
+import InterviewsView from '@/views/InterviewsView.vue'
 import TeamView from '@/views/TeamView.vue'
 import MyApplicationsView from '@/views/MyApplicationsView.vue'
 import UpdatesView from '@/views/UpdatesView.vue'
@@ -58,6 +59,7 @@ const router = createRouter({
         { path: 'candidates/:id', component: CandidateDetailView },
         { path: 'pipeline', component: PipelineView },
         { path: 'pipeline/:id', component: PipelineDetailView },
+        { path: 'interviews', component: InterviewsView },
         { path: 'team', component: TeamView, meta: { adminOnly: true } },
       ],
     },

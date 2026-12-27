@@ -23,6 +23,7 @@ public class ApplicationService {
     private final ActivityRepository activityRepository;
     private final CandidateRepository candidateRepository;
     private final JobRepository jobRepository;
+    private final InterviewRepository interviewRepository;
     private final StageService stageService;
     private final CandidateUpdateService candidateUpdateService;
 
@@ -139,8 +140,18 @@ public class ApplicationService {
     }
 
     private MyApplicationResponse toMyApplication(Application application) {
-        String status = candidateUpdateService.getStatus(application.getCurrentStage());
-        return MyApplicationResponse.from(application, status);
+        Stage stage = application.getCurrentStage();
+        MyInterviewResponse nextInterview = null;
+        if (stage != Stage.PLACED && stage != Stage.REJECTED) {
+            Interview interview = interviewRepository
+                    .findFirstByApplicationIdAndStatusAndEndsAtAfterOrderByScheduledAt(
+                            application.getId(), InterviewStatus.SCHEDULED, Instant.now())
+                    .orElse(null);
+            if (interview != null) {
+                nextInterview = MyInterviewResponse.from(interview);
+            }
+        }
+        return MyApplicationResponse.from(application, candidateUpdateService.getStatus(stage), nextInterview);
     }
 
     private Stage getNextStage(Stage stage) {

@@ -9,6 +9,7 @@ import Message from 'primevue/message'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 import ActivityPanel from '@/components/ActivityPanel.vue'
+import InterviewPanel from '@/components/InterviewPanel.vue'
 import StageHistory from '@/components/StageHistory.vue'
 import UpdatesPanel from '@/components/UpdatesPanel.vue'
 import { changeStage, getApplication, getHistory, moveToNextStage } from '@/services/applications'
@@ -161,6 +162,12 @@ onMounted(loadApplication)
           <Tag v-for="skill in application.job.skills" :key="skill.id" :value="skill.name" severity="secondary" />
         </div>
       </div>
+      <InterviewPanel
+        :applicationId="application.id"
+        :isClosed="isClosed"
+        @changed="loadApplication"
+        @reject="onReject"
+      />
       <StageHistory :history="history" />
       <ActivityPanel :applicationId="application.id" />
       <UpdatesPanel :updates="updates" />

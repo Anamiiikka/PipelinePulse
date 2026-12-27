@@ -2,6 +2,9 @@ export type Role = 'ADMIN' | 'RECRUITER' | 'CANDIDATE'
 export type Stage = 'SOURCED' | 'SCREENED' | 'SUBMITTED' | 'INTERVIEW' | 'OFFER' | 'PLACED' | 'REJECTED'
 export type JobStatus = 'OPEN' | 'CLOSED'
 export type ActivityType = 'NOTE' | 'CALL'
+export type InterviewMode = 'ONLINE' | 'IN_PERSON'
+export type InterviewStatus = 'SCHEDULED' | 'COMPLETED' | 'CANCELLED'
+export type Recommendation = 'HIRE' | 'NO_HIRE'
 
 export interface User {
   id: number
@@ -79,6 +82,32 @@ export interface Activity {
   createdAt: string
 }
 
+export interface Interview {
+  id: number
+  applicationId: number
+  candidateName: string
+  jobTitle: string
+  round: string
+  startsAt: string
+  endsAt: string
+  mode: InterviewMode
+  meetingPlace: string | null
+  interviewerId: number
+  interviewerName: string
+  status: InterviewStatus
+  rating: number | null
+  recommendation: Recommendation | null
+  comments: string | null
+}
+
+export interface MyInterview {
+  round: string
+  startsAt: string
+  endsAt: string
+  mode: InterviewMode
+  meetingPlace: string | null
+}
+
 export interface MyApplication {
   id: number
   jobId: number
@@ -86,6 +115,7 @@ export interface MyApplication {
   location: string
   status: string
   createdAt: string
+  nextInterview: MyInterview | null
 }
 
 export interface CandidateUpdate {
@@ -160,4 +190,28 @@ export interface RecruiterFormData {
 export interface ActivityFormData {
   type: ActivityType
   text: string
+}
+
+export interface InterviewFormData {
+  round: string
+  startsAt: string
+  minutes: number
+  mode: InterviewMode
+  meetingPlace: string | null
+  interviewerId: number | null
+}
+
+export interface InterviewRequest {
+  round: string
+  startsAt: Date
+  minutes: number
+  mode: InterviewMode
+  meetingPlace: string | null
+  interviewerId: number | null
+}
+
+export interface FeedbackFormData {
+  rating: number | undefined
+  recommendation: Recommendation | null
+  comments: string
 }

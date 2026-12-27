@@ -30,6 +30,14 @@ public class UserService {
         return result;
     }
 
+    public List<UserResponse> getActiveStaff() {
+        List<UserResponse> result = new ArrayList<>();
+        for (User user : userRepository.findByActiveTrueAndRoleNotOrderByName(Role.CANDIDATE)) {
+            result.add(UserResponse.from(user));
+        }
+        return result;
+    }
+
     public UserResponse addRecruiter(RecruiterRequest request) {
         String email = request.getEmail().trim().toLowerCase();
         if (userRepository.existsByEmail(email)) {

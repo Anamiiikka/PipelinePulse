@@ -10,6 +10,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,6 +26,7 @@ public class DataSeeder implements CommandLineRunner {
     private final CandidateRepository candidateRepository;
     private final ApplicationRepository applicationRepository;
     private final StageHistoryRepository stageHistoryRepository;
+    private final InterviewRepository interviewRepository;
     private final CandidateUpdateRepository candidateUpdateRepository;
     private final CandidateUpdateService candidateUpdateService;
     private final PasswordEncoder passwordEncoder;
@@ -36,6 +39,7 @@ public class DataSeeder implements CommandLineRunner {
         seedCandidates();
         seedApplications();
         seedUpdates();
+        seedInterviews();
     }
 
     private void seedStaff() {
@@ -152,6 +156,50 @@ public class DataSeeder implements CommandLineRunner {
                 candidateUpdateRepository.save(lastUpdate);
             }
         }
+    }
+
+    private void seedInterviews() {
+        if (interviewRepository.count() > 0) {
+            return;
+        }
+        List<User> recruiters = userRepository.findByRoleOrderByName(Role.RECRUITER);
+        ZoneId india = ZoneId.of("Asia/Kolkata");
+        LocalDate today = LocalDate.now(india);
+        int number = 0;
+        for (Application application : applicationRepository.findAll()) {
+            User recruiter = recruiters.get(number % recruiters.size());
+            if (application.getCurrentStage() == Stage.INTERVIEW) {
+                Instant start;
+                if (number % 2 == 0) {
+                    start = today.plusDays(1 + number / 2).atTime(10, 30).atZone(india).toInstant();
+                } else {
+                    start = today.minusDays(1).atTime(10 + number, 0).atZone(india).toInstant();
+                }
+                createInterview(application, recruiter, start);
+                number++;
+            }
+            if (application.getCurrentStage() == Stage.OFFER) {
+                Interview interview = createInterview(application, recruiter,
+                        application.getStageEnteredAt().minus(1, ChronoUnit.DAYS));
+                interview.setStatus(InterviewStatus.COMPLETED);
+                interview.setRating(4);
+                interview.setRecommendation(Recommendation.HIRE);
+                interview.setComments("Good answers and clear communication.");
+                interviewRepository.save(interview);
+            }
+        }
+    }
+
+    private Interview createInterview(Application application, User interviewer, Instant start) {
+        Interview interview = new Interview();
+        interview.setApplication(application);
+        interview.setRound("Technical round");
+        interview.setScheduledAt(start);
+        interview.setEndsAt(start.plus(45, ChronoUnit.MINUTES));
+        interview.setMode(InterviewMode.ONLINE);
+        interview.setMeetingPlace("https://meet.example.com/interview");
+        interview.setInterviewer(interviewer);
+        return interviewRepository.save(interview);
     }
 
     private void createApplication(Candidate candidate, Job job, Stage finalStage, int daysInStage, User recruiter) {
