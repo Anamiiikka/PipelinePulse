@@ -47,6 +47,7 @@ async function loadProfile() {
       experienceYears: response.data.experienceYears,
       resumeLink: response.data.resumeLink,
       skillIds: skillIds,
+      newSkills: [],
     }
   } catch {
     error.value = 'Could not load your profile'
@@ -63,6 +64,8 @@ async function save() {
   try {
     await updateProfile(form.value)
     toast.add({ severity: 'success', summary: 'Profile saved', life: 3000 })
+    form.value = null
+    await loadProfile()
   } catch (e) {
     errors.value = getFieldErrors(e)
     error.value = getFormMessage(e, 'Could not save your profile')

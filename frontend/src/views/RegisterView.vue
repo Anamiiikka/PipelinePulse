@@ -64,6 +64,7 @@ const form = ref<RegisterFormData>({
   experienceYears: 0,
   resumeLink: '',
   skillIds: [],
+  newSkills: [],
 })
 const error = ref('')
 const errors = ref<FieldErrors>({})

@@ -16,8 +16,9 @@
   </div>
   <div class="flex flex-col gap-1">
     <span>Skills</span>
-    <SkillSelect v-model="form.skillIds" />
+    <SkillSelect :form="form" />
     <FieldError :text="errors.skillIds" />
+    <FieldError :text="errors.newSkills" />
   </div>
 </template>
 

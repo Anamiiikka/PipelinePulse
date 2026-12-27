@@ -4,6 +4,7 @@ import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Getter
@@ -26,4 +27,9 @@ public class ProfileRequest {
 
     @NotNull(message = "Skills are required")
     private List<@NotNull(message = "Skill is not valid") Long> skillIds;
+
+    @NotNull(message = "New skills are not valid")
+    @Size(max = 20, message = "You can add up to 20 new skills")
+    private List<@NotBlank(message = "Skill name is required")
+            @Size(max = 100, message = "Skill name is too long") String> newSkills = new ArrayList<>();
 }

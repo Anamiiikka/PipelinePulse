@@ -161,6 +161,11 @@ export interface CandidateFilters {
   page: number
 }
 
+export interface SkillsFormData {
+  skillIds: number[]
+  newSkills?: string[]
+}
+
 export interface JobFormData {
   title: string
   description: string
@@ -173,6 +178,7 @@ export interface ProfileFormData {
   experienceYears: number
   resumeLink: string
   skillIds: number[]
+  newSkills: string[]
 }
 
 export interface RegisterFormData extends ProfileFormData {

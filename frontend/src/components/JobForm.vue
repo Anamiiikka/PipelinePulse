@@ -17,7 +17,7 @@
     </div>
     <div class="flex flex-col gap-1">
       <span>Skills</span>
-      <SkillSelect v-model="form.skillIds" canAdd />
+      <SkillSelect :form="form" canAdd />
       <FieldError :text="errors.skillIds" />
     </div>
     <Message v-if="error" severity="error">{{ error }}</Message>

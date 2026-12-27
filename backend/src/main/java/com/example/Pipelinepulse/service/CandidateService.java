@@ -6,6 +6,7 @@ import com.example.Pipelinepulse.dto.ProfileRequest;
 import com.example.Pipelinepulse.dto.RegisterRequest;
 import com.example.Pipelinepulse.entity.Candidate;
 import com.example.Pipelinepulse.entity.Role;
+import com.example.Pipelinepulse.entity.Skill;
 import com.example.Pipelinepulse.entity.User;
 import com.example.Pipelinepulse.repository.CandidateRepository;
 import com.example.Pipelinepulse.repository.SkillRepository;
@@ -52,7 +53,7 @@ public class CandidateService {
         candidate.setPhone(request.getPhone().trim());
         candidate.setExperienceYears(request.getExperienceYears());
         candidate.setResumeLink(request.getResumeLink());
-        candidate.setSkills(skillRepository.findAllById(request.getSkillIds()));
+        candidate.setSkills(findSkills(request.getSkillIds(), request.getNewSkills()));
         candidateRepository.save(candidate);
         return user;
     }
@@ -66,7 +67,7 @@ public class CandidateService {
         candidate.setPhone(request.getPhone().trim());
         candidate.setExperienceYears(request.getExperienceYears());
         candidate.setResumeLink(request.getResumeLink());
-        candidate.setSkills(skillRepository.findAllById(request.getSkillIds()));
+        candidate.setSkills(findSkills(request.getSkillIds(), request.getNewSkills()));
         return CandidateResponse.from(candidateRepository.save(candidate));
     }
 
@@ -91,6 +92,24 @@ public class CandidateService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Candidate not found");
         }
         return CandidateResponse.from(candidate);
+    }
+
+    private List<Skill> findSkills(List<Long> skillIds, List<String> newSkills) {
+        List<Skill> skills = new ArrayList<>(skillRepository.findAllById(skillIds));
+        for (String newSkill : newSkills) {
+            String name = newSkill.trim();
+            // MySQL ignores upper and lower case here, so "java" finds "Java"
+            Skill skill = skillRepository.findByName(name);
+            if (skill == null) {
+                skill = new Skill();
+                skill.setName(name);
+                skillRepository.save(skill);
+            }
+            if (!skills.contains(skill)) {
+                skills.add(skill);
+            }
+        }
+        return skills;
     }
 
     private Candidate findByUser(User user) {
