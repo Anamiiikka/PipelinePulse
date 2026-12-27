@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue'
 import { useToast } from 'primevue/usetoast'
 import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
+import Tag from 'primevue/tag'
 import { getMyApplications } from '@/services/applications'
 import { formatDate } from '@/utils/format'
 import type { MyApplication } from '@/types'
@@ -30,6 +31,9 @@ onMounted(loadApplications)
     <template #empty>You haven't applied to any jobs yet.</template>
     <Column field="jobTitle" header="Job" />
     <Column field="location" header="Location" />
+    <Column header="Status">
+      <template #body="{ data }"><Tag :value="data.status" severity="info" /></template>
+    </Column>
     <Column header="Applied on">
       <template #body="{ data }">{{ formatDate(data.createdAt) }}</template>
     </Column>

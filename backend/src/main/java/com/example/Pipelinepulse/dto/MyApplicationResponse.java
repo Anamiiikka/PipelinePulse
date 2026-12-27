@@ -14,10 +14,12 @@ public class MyApplicationResponse {
     private Long jobId;
     private String jobTitle;
     private String location;
+    private String status;
     private Instant createdAt;
 
-    public static MyApplicationResponse from(Application application) {
+    public static MyApplicationResponse from(Application application, String status) {
         return new MyApplicationResponse(application.getId(), application.getJob().getId(),
-                application.getJob().getTitle(), application.getJob().getLocation(), application.getCreatedAt());
+                application.getJob().getTitle(), application.getJob().getLocation(), status,
+                application.getCreatedAt());
     }
 }

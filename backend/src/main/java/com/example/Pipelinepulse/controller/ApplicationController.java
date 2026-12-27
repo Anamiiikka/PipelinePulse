@@ -46,6 +46,11 @@ public class ApplicationController {
         return applicationService.getHistory(id);
     }
 
+    @GetMapping("/{id}/updates")
+    public List<CandidateUpdateResponse> getUpdates(@PathVariable Long id) {
+        return applicationService.getUpdates(id);
+    }
+
     @GetMapping("/{id}/activities")
     public List<ActivityResponse> getActivities(@PathVariable Long id) {
         return applicationService.getActivities(id);

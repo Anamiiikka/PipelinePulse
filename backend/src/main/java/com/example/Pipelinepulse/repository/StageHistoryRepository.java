@@ -8,4 +8,6 @@ import java.util.List;
 public interface StageHistoryRepository extends JpaRepository<StageHistory, Long> {
 
     List<StageHistory> findByApplicationIdOrderByChangedAtDesc(Long applicationId);
+
+    List<StageHistory> findByApplicationIdOrderByChangedAt(Long applicationId);
 }

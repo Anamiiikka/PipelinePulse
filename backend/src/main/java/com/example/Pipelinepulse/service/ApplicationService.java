@@ -24,6 +24,7 @@ public class ApplicationService {
     private final CandidateRepository candidateRepository;
     private final JobRepository jobRepository;
     private final StageService stageService;
+    private final CandidateUpdateService candidateUpdateService;
 
     public MyApplicationResponse apply(User user, ApplyRequest request) {
         Candidate candidate = findCandidate(user);
@@ -44,14 +45,15 @@ public class ApplicationService {
         application.setCoverNote(request.getCoverNote());
         application.setCreatedAt(Instant.now());
         stageService.changeStage(application, Stage.SOURCED, "Application submitted", user);
-        return MyApplicationResponse.from(application);
+        candidateUpdateService.saveApplied(application);
+        return toMyApplication(application);
     }
 
     public List<MyApplicationResponse> getMine(User user) {
         Candidate candidate = findCandidate(user);
         List<MyApplicationResponse> result = new ArrayList<>();
         for (Application application : applicationRepository.findByCandidateIdOrderByCreatedAtDesc(candidate.getId())) {
-            result.add(MyApplicationResponse.from(application));
+            result.add(toMyApplication(application));
         }
         return result;
     }
@@ -78,17 +80,20 @@ public class ApplicationService {
 
     public ApplicationDetailResponse moveToNextStage(Long id, User user) {
         Application application = findApplication(id);
-        Stage nextStage = getNextStage(application.getCurrentStage());
+        Stage oldStage = application.getCurrentStage();
+        Stage nextStage = getNextStage(oldStage);
         if (nextStage == null) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This application is closed");
         }
         stageService.changeStage(application, nextStage, "Moved to next stage", user);
+        candidateUpdateService.saveStatusChange(application, oldStage);
         return ApplicationDetailResponse.from(application);
     }
 
     public ApplicationDetailResponse changeStage(Long id, StageRequest request, User user) {
         Application application = findApplication(id);
-        if (application.getCurrentStage() == request.getStage()) {
+        Stage oldStage = application.getCurrentStage();
+        if (oldStage == request.getStage()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "The application is already at this stage");
         }
         String reason = request.getReason();
@@ -96,6 +101,7 @@ public class ApplicationService {
             reason = "Manual update";
         }
         stageService.changeStage(application, request.getStage(), reason, user);
+        candidateUpdateService.saveStatusChange(application, oldStage);
         return ApplicationDetailResponse.from(application);
     }
 
@@ -125,6 +131,16 @@ public class ApplicationService {
         activity.setCreatedBy(user);
         activity.setCreatedAt(Instant.now());
         return ActivityResponse.from(activityRepository.save(activity));
+    }
+
+    public List<CandidateUpdateResponse> getUpdates(Long id) {
+        findApplication(id);
+        return candidateUpdateService.getByApplication(id);
+    }
+
+    private MyApplicationResponse toMyApplication(Application application) {
+        String status = candidateUpdateService.getStatus(application.getCurrentStage());
+        return MyApplicationResponse.from(application, status);
     }
 
     private Stage getNextStage(Stage stage) {

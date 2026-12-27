@@ -2,6 +2,7 @@ package com.example.Pipelinepulse.config;
 
 import com.example.Pipelinepulse.entity.*;
 import com.example.Pipelinepulse.repository.*;
+import com.example.Pipelinepulse.service.CandidateUpdateService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -23,6 +24,8 @@ public class DataSeeder implements CommandLineRunner {
     private final CandidateRepository candidateRepository;
     private final ApplicationRepository applicationRepository;
     private final StageHistoryRepository stageHistoryRepository;
+    private final CandidateUpdateRepository candidateUpdateRepository;
+    private final CandidateUpdateService candidateUpdateService;
     private final PasswordEncoder passwordEncoder;
 
     @Override
@@ -32,6 +35,7 @@ public class DataSeeder implements CommandLineRunner {
         seedJobs();
         seedCandidates();
         seedApplications();
+        seedUpdates();
     }
 
     private void seedStaff() {
@@ -112,6 +116,41 @@ public class DataSeeder implements CommandLineRunner {
             Stage stage = stages[number % stages.length];
             createApplication(candidate, job, stage, number % 10, recruiter);
             number++;
+        }
+    }
+
+    private void seedUpdates() {
+        if (candidateUpdateRepository.count() > 0) {
+            return;
+        }
+        for (Application application : applicationRepository.findAll()) {
+            String jobTitle = application.getJob().getTitle();
+            String oldStatus = "";
+            CandidateUpdate lastUpdate = null;
+            for (StageHistory history : stageHistoryRepository.findByApplicationIdOrderByChangedAt(application.getId())) {
+                String status = candidateUpdateService.getStatus(history.getToStage());
+                if (status.equals(oldStatus)) {
+                    continue;
+                }
+                CandidateUpdate update = new CandidateUpdate();
+                update.setApplication(application);
+                if (history.getFromStage() == null) {
+                    update.setType(UpdateType.APPLIED);
+                    update.setMessage("You applied for " + jobTitle + ". Your application is under review.");
+                } else {
+                    update.setType(UpdateType.STATUS_CHANGED);
+                    update.setMessage("Your application for " + jobTitle + " has a new status: " + status);
+                }
+                update.setCreatedAt(history.getChangedAt());
+                update.setSeenAt(history.getChangedAt().plus(1, ChronoUnit.HOURS));
+                candidateUpdateRepository.save(update);
+                oldStatus = status;
+                lastUpdate = update;
+            }
+            if (lastUpdate != null && application.getId() % 2 == 1) {
+                lastUpdate.setSeenAt(null);
+                candidateUpdateRepository.save(lastUpdate);
+            }
         }
     }
 

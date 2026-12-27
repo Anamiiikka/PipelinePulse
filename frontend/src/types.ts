@@ -88,6 +88,18 @@ export interface MyApplication {
   createdAt: string
 }
 
+export interface CandidateUpdate {
+  id: number
+  type: string
+  message: string
+  seenAt: string | null
+  createdAt: string
+}
+
+export interface UnreadCount {
+  count: number
+}
+
 export interface StageCount {
   stage: Stage
   count: number

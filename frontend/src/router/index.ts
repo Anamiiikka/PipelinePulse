@@ -17,6 +17,7 @@ import PipelineView from '@/views/PipelineView.vue'
 import PipelineDetailView from '@/views/PipelineDetailView.vue'
 import TeamView from '@/views/TeamView.vue'
 import MyApplicationsView from '@/views/MyApplicationsView.vue'
+import UpdatesView from '@/views/UpdatesView.vue'
 import ProfileView from '@/views/ProfileView.vue'
 
 const router = createRouter({
@@ -39,6 +40,7 @@ const router = createRouter({
       meta: { candidateOnly: true },
       children: [
         { path: 'applications', component: MyApplicationsView },
+        { path: 'updates', component: UpdatesView },
         { path: 'profile', component: ProfileView },
       ],
     },

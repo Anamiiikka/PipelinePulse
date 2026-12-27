@@ -10,15 +10,18 @@ import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 import ActivityPanel from '@/components/ActivityPanel.vue'
 import StageHistory from '@/components/StageHistory.vue'
+import UpdatesPanel from '@/components/UpdatesPanel.vue'
 import { changeStage, getApplication, getHistory, moveToNextStage } from '@/services/applications'
+import { getApplicationUpdates } from '@/services/updates'
 import { formatDate, stageLabel, stages } from '@/utils/format'
-import type { ApplicationDetail, Stage, StageChange } from '@/types'
+import type { ApplicationDetail, CandidateUpdate, Stage, StageChange } from '@/types'
 
 const route = useRoute()
 const confirm = useConfirm()
 const toast = useToast()
 const application = ref<ApplicationDetail | null>(null)
 const history = ref<StageChange[]>([])
+const updates = ref<CandidateUpdate[]>([])
 const newStage = ref<Stage | null>(null)
 const reason = ref('')
 const error = ref('')
@@ -36,6 +39,8 @@ async function loadApplication() {
     application.value = response.data
     const historyResponse = await getHistory(Number(route.params.id))
     history.value = historyResponse.data
+    const updatesResponse = await getApplicationUpdates(Number(route.params.id))
+    updates.value = updatesResponse.data
   } catch (e: any) {
     error.value = e.response?.data?.message || 'Could not load the application'
   }
@@ -158,6 +163,7 @@ onMounted(loadApplication)
       </div>
       <StageHistory :history="history" />
       <ActivityPanel :applicationId="application.id" />
+      <UpdatesPanel :updates="updates" />
     </div>
   </div>
 </template>
