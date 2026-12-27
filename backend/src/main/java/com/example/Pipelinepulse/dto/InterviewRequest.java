@@ -32,3 +32,36 @@ public class InterviewRequest {
     @NotNull(message = "Interviewer is required")
     private Long interviewerId;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

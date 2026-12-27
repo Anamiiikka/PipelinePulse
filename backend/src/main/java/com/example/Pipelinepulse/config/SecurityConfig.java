@@ -21,20 +21,28 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, AuthFilter authFilter) throws Exception {
-        http
-                .csrf(csrf -> csrf.disable())
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/logout",
-                                "/api/public/**").permitAll()
-                        .requestMatchers("/api/auth/me").authenticated()
-                        .requestMatchers("/api/candidate/**").hasRole("CANDIDATE")
-                        .requestMatchers("/api/users/**").hasRole("ADMIN")
-                        .requestMatchers("/api/**").hasAnyRole("ADMIN", "RECRUITER")
-                        .anyRequest().permitAll())
-                .exceptionHandling(e -> e
-                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
-                .addFilterBefore(authFilter, UsernamePasswordAuthenticationFilter.class);
+        http.csrf(csrf -> csrf.disable());
+
+    
+        http.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+
+        
+        http.authorizeHttpRequests(auth -> {
+            auth.requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/logout").permitAll();
+            auth.requestMatchers("/api/public/**").permitAll();
+            auth.requestMatchers("/api/auth/me").authenticated();
+            auth.requestMatchers("/api/candidate/**").hasAuthority("CANDIDATE");
+            auth.requestMatchers("/api/users/**").hasAuthority("ADMIN");
+            auth.requestMatchers("/api/**").hasAnyAuthority("ADMIN", "RECRUITER");
+            auth.anyRequest().permitAll();
+        });
+
+    
+        http.exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)));
+
+        
+        http.addFilterBefore(authFilter, UsernamePasswordAuthenticationFilter.class);
+
         return http.build();
     }
 }

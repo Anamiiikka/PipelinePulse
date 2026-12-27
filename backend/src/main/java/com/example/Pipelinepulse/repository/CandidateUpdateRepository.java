@@ -15,3 +15,20 @@ public interface CandidateUpdateRepository extends JpaRepository<CandidateUpdate
 
     long countByApplicationCandidateUserIdAndSeenAtIsNull(Long userId);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

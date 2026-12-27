@@ -95,7 +95,7 @@ public class DataSeeder implements CommandLineRunner {
                 candidate.setUser(createUser(firstName + " " + lastName, email, passwordHash, Role.CANDIDATE));
                 candidate.setPhone("98765432" + (10 + number));
                 candidate.setExperienceYears(number % 9);
-                candidate.setResumeLink("https://example.com/resumes/" + firstName.toLowerCase() + "-" + lastName.toLowerCase());
+                candidate.setResumeLink("https://drive.google.com/file/d/1RANpCnEhdSTr-nDBLz48nTqVPsnQ6pbc/view?usp=sharing");
                 for (int i = 0; i < skills.size(); i++) {
                     if (i % 6 == number % 6) {
                         candidate.getSkills().add(skills.get(i));
