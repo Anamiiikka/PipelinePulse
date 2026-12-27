@@ -1,10 +1,28 @@
 <script setup lang="ts">
-import Button from 'primevue/button'
+import { useRouter } from 'vue-router'
+import { useToast } from 'primevue/usetoast'
+import Toast from 'primevue/toast'
+import api from '@/services/api'
+import { useAuthStore } from '@/stores/auth'
+
+const router = useRouter()
+const toast = useToast()
+const auth = useAuthStore()
+
+api.interceptors.response.use(null, (error) => {
+  const status = error.response?.status
+  if (status === 401 && auth.user) {
+    auth.user = null
+    router.push('/login?expired=true')
+  }
+  if (status === 403) {
+    toast.add({ severity: 'error', summary: "You don't have access", life: 3000 })
+  }
+  return Promise.reject(error)
+})
 </script>
 
 <template>
-  <main class="flex min-h-screen flex-col items-center justify-center gap-6 bg-slate-50">
-    <h1 class="text-3xl font-semibold text-slate-800">PipelinePulse</h1>
-    <Button label="Get started" icon="pi pi-arrow-right" iconPos="right" />
-  </main>
+  <Toast />
+  <RouterView />
 </template>

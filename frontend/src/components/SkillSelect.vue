@@ -1,0 +1,60 @@
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import { useToast } from 'primevue/usetoast'
+import Button from 'primevue/button'
+import InputText from 'primevue/inputtext'
+import MultiSelect from 'primevue/multiselect'
+import { createSkill, getSkills } from '@/services/skills'
+import type { Skill } from '@/types'
+
+const selected = defineModel<number[]>({ default: () => [] })
+
+const toast = useToast()
+const skills = ref<Skill[]>([])
+const newSkill = ref('')
+
+async function loadSkills() {
+  const response = await getSkills()
+  skills.value = response.data
+}
+
+async function addSkill() {
+  if (!newSkill.value.trim()) {
+    return
+  }
+  try {
+    const response = await createSkill(newSkill.value)
+    await loadSkills()
+    selected.value = [...selected.value, response.data.id]
+    newSkill.value = ''
+  } catch (e: any) {
+    toast.add({ severity: 'error', summary: e.response?.data?.message || 'Could not add skill', life: 3000 })
+  }
+}
+
+onMounted(loadSkills)
+</script>
+
+<template>
+  <div class="flex flex-col gap-2">
+    <MultiSelect
+      v-model="selected"
+      :options="skills"
+      optionLabel="name"
+      optionValue="id"
+      display="chip"
+      filter
+      placeholder="Select skills"
+    />
+    <div class="flex gap-2">
+      <InputText
+        v-model="newSkill"
+        class="flex-1"
+        placeholder="Skill not in the list? Type it here"
+        maxlength="100"
+        @keydown.enter.prevent="addSkill"
+      />
+      <Button type="button" label="Add" severity="secondary" @click="addSkill" />
+    </div>
+  </div>
+</template>
