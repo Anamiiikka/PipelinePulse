@@ -1,16 +1,3 @@
-<script setup lang="ts">
-import Column from 'primevue/column'
-import DataTable from 'primevue/datatable'
-import StageTag from './StageTag.vue'
-import { formatDate } from '@/utils/format'
-import type { Application } from '@/types'
-
-defineProps<{
-  applications: Application[]
-  loading?: boolean
-}>()
-</script>
-
 <template>
   <DataTable :value="applications" :loading="loading" paginator :rows="10">
     <template #empty>No applications found.</template>
@@ -31,3 +18,16 @@ defineProps<{
     </Column>
   </DataTable>
 </template>
+
+<script setup lang="ts">
+import Column from 'primevue/column'
+import DataTable from 'primevue/datatable'
+import StageTag from './StageTag.vue'
+import { formatDate } from '@/utils/format'
+import type { Application } from '@/types'
+
+defineProps<{
+  applications: Application[]
+  loading?: boolean
+}>()
+</script>

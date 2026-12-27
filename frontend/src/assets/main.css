@@ -13,10 +13,34 @@ body {
   box-shadow: none;
 }
 
+.p-tag-success,
+.p-tag-danger,
+.p-tag-info {
+  background: none;
+  padding: 0;
+}
+
+.p-tag-success {
+  color: #15803d;
+}
+
+.p-tag-danger {
+  color: #b91c1c;
+}
+
+.p-tag-info {
+  color: #334155;
+}
+
 .p-timeline-event-opposite {
   display: none;
 }
 
 main a.text-primary {
   text-decoration: underline;
+}
+
+nav .router-link-active {
+  color: #1e4976;
+  font-weight: 600;
 }

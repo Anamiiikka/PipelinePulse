@@ -1,3 +1,45 @@
+<template>
+  <div class="mb-4 flex items-center justify-between">
+    <h1 class="text-2xl font-semibold text-slate-800">Team</h1>
+    <Button label="Add recruiter" icon="pi pi-plus" @click="showAdd = true" />
+  </div>
+
+  <DataTable :value="recruiters" :loading="loading">
+    <template #empty>No recruiters yet.</template>
+    <Column field="name" header="Name" />
+    <Column field="email" header="Email" />
+    <Column header="Status">
+      <template #body="{ data }">
+        <Tag v-if="data.active" value="Active" severity="success" />
+        <Tag v-else value="Deactivated" severity="danger" />
+      </template>
+    </Column>
+    <Column header="Actions">
+      <template #body="{ data }">
+        <div class="flex gap-2">
+          <Button label="Reset password" size="small" severity="secondary" @click="openReset(data)" />
+          <Button
+            v-if="data.active"
+            label="Deactivate"
+            size="small"
+            severity="secondary"
+            @click="changeActive(data, false)"
+          />
+          <Button v-else label="Reactivate" size="small" severity="secondary" @click="changeActive(data, true)" />
+        </div>
+      </template>
+    </Column>
+  </DataTable>
+
+  <Dialog v-model:visible="showAdd" modal header="Add recruiter" class="w-full max-w-md">
+    <RecruiterForm @saved="onAdded" @cancel="showAdd = false" />
+  </Dialog>
+
+  <Dialog v-model:visible="showReset" modal header="Reset password" class="w-full max-w-md">
+    <ResetPasswordForm v-if="selectedUser" :user="selectedUser" @saved="onReset" @cancel="showReset = false" />
+  </Dialog>
+</template>
+
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useToast } from 'primevue/usetoast'
@@ -56,45 +98,3 @@ async function changeActive(user: User, active: boolean) {
 
 onMounted(loadRecruiters)
 </script>
-
-<template>
-  <div class="mb-4 flex items-center justify-between">
-    <h1 class="text-2xl font-semibold text-slate-800">Team</h1>
-    <Button label="Add recruiter" icon="pi pi-plus" @click="showAdd = true" />
-  </div>
-
-  <DataTable :value="recruiters" :loading="loading">
-    <template #empty>No recruiters yet.</template>
-    <Column field="name" header="Name" />
-    <Column field="email" header="Email" />
-    <Column header="Status">
-      <template #body="{ data }">
-        <Tag v-if="data.active" value="Active" severity="success" />
-        <Tag v-else value="Deactivated" severity="danger" />
-      </template>
-    </Column>
-    <Column header="Actions">
-      <template #body="{ data }">
-        <div class="flex gap-2">
-          <Button label="Reset password" size="small" severity="secondary" @click="openReset(data)" />
-          <Button
-            v-if="data.active"
-            label="Deactivate"
-            size="small"
-            severity="secondary"
-            @click="changeActive(data, false)"
-          />
-          <Button v-else label="Reactivate" size="small" severity="secondary" @click="changeActive(data, true)" />
-        </div>
-      </template>
-    </Column>
-  </DataTable>
-
-  <Dialog v-model:visible="showAdd" modal header="Add recruiter" class="w-full max-w-md">
-    <RecruiterForm @saved="onAdded" @cancel="showAdd = false" />
-  </Dialog>
-
-  <Dialog v-model:visible="showReset" modal header="Reset password" class="w-full max-w-md">
-    <ResetPasswordForm v-if="selectedUser" :user="selectedUser" @saved="onReset" @cancel="showReset = false" />
-  </Dialog>
-</template>

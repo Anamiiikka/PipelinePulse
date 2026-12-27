@@ -3,14 +3,28 @@ import api from '@/services/api'
 import type { RegisterFormData, User } from '@/types'
 
 export const useAuthStore = defineStore('auth', {
-  state: () => ({
-    user: null as User | null,
-    checked: false,
-  }),
+  state() {
+    return {
+      user: null as User | null,
+      checked: false,
+    }
+  },
   getters: {
-    isAdmin: (state) => state.user?.role === 'ADMIN',
-    isStaff: (state) => state.user?.role === 'ADMIN' || state.user?.role === 'RECRUITER',
-    isCandidate: (state) => state.user?.role === 'CANDIDATE',
+    role(): string {
+      if (this.user) {
+        return this.user.role
+      }
+      return ''
+    },
+    isAdmin(): boolean {
+      return this.role === 'ADMIN'
+    },
+    isStaff(): boolean {
+      return this.role === 'ADMIN' || this.role === 'RECRUITER'
+    },
+    isCandidate(): boolean {
+      return this.role === 'CANDIDATE'
+    },
     home(): string {
       if (this.isStaff) {
         return '/dashboard'

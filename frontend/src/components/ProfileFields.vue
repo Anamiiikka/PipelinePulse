@@ -1,16 +1,3 @@
-<script setup lang="ts">
-import InputNumber from 'primevue/inputnumber'
-import InputText from 'primevue/inputtext'
-import FieldError from './FieldError.vue'
-import SkillSelect from './SkillSelect.vue'
-import type { FieldErrors } from '@/types'
-
-const form = defineModel({ type: Object, required: true })
-defineProps<{
-  errors: FieldErrors
-}>()
-</script>
-
 <template>
   <div class="flex flex-col gap-1">
     <label for="phone">Phone</label>
@@ -33,3 +20,16 @@ defineProps<{
     <FieldError :text="errors.skillIds" />
   </div>
 </template>
+
+<script setup lang="ts">
+import InputNumber from 'primevue/inputnumber'
+import InputText from 'primevue/inputtext'
+import FieldError from './FieldError.vue'
+import SkillSelect from './SkillSelect.vue'
+import type { FieldErrors, ProfileFormData } from '@/types'
+
+defineProps<{
+  form: ProfileFormData
+  errors: FieldErrors
+}>()
+</script>

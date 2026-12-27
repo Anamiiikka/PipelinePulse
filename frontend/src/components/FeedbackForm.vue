@@ -1,44 +1,3 @@
-<script setup lang="ts">
-import { ref } from 'vue'
-import Button from 'primevue/button'
-import Message from 'primevue/message'
-import Rating from 'primevue/rating'
-import Select from 'primevue/select'
-import Textarea from 'primevue/textarea'
-import { saveFeedback } from '@/services/interviews'
-import FieldError from '@/components/FieldError.vue'
-import { getErrorMessage, getFieldErrors } from '@/utils/errors'
-import type { FeedbackFormData, FieldErrors, Interview } from '@/types'
-
-const props = defineProps<{
-  interview: Interview
-}>()
-const emit = defineEmits(['saved', 'cancel'])
-
-const recommendations = [
-  { value: 'HIRE', label: 'Hire' },
-  { value: 'NO_HIRE', label: 'No hire' },
-]
-const form = ref<FeedbackFormData>({ rating: undefined, recommendation: null, comments: '' })
-const error = ref('')
-const errors = ref<FieldErrors>({})
-const saving = ref(false)
-
-async function save() {
-  error.value = ''
-  errors.value = {}
-  saving.value = true
-  try {
-    await saveFeedback(props.interview.id, form.value)
-    emit('saved')
-  } catch (e) {
-    errors.value = getFieldErrors(e)
-    error.value = getErrorMessage(e, 'Could not save the feedback')
-  }
-  saving.value = false
-}
-</script>
-
 <template>
   <form class="flex flex-col gap-4" novalidate @submit.prevent="save">
     <div class="flex flex-col gap-1">
@@ -70,3 +29,44 @@ async function save() {
     </div>
   </form>
 </template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import Button from 'primevue/button'
+import Message from 'primevue/message'
+import Rating from 'primevue/rating'
+import Select from 'primevue/select'
+import Textarea from 'primevue/textarea'
+import { saveFeedback } from '@/services/interviews'
+import FieldError from '@/components/FieldError.vue'
+import { getFieldErrors, getFormMessage } from '@/utils/errors'
+import type { FeedbackFormData, FieldErrors, Interview } from '@/types'
+
+const props = defineProps<{
+  interview: Interview
+}>()
+const emit = defineEmits(['saved', 'cancel'])
+
+const recommendations = [
+  { value: 'HIRE', label: 'Hire' },
+  { value: 'NO_HIRE', label: 'No hire' },
+]
+const form = ref<FeedbackFormData>({ rating: undefined, recommendation: null, comments: '' })
+const error = ref('')
+const errors = ref<FieldErrors>({})
+const saving = ref(false)
+
+async function save() {
+  error.value = ''
+  errors.value = {}
+  saving.value = true
+  try {
+    await saveFeedback(props.interview.id, form.value)
+    emit('saved')
+  } catch (e) {
+    errors.value = getFieldErrors(e)
+    error.value = getFormMessage(e, 'Could not save the feedback')
+  }
+  saving.value = false
+}
+</script>

@@ -1,5 +1,12 @@
+<template>
+  <Toast />
+  <ConfirmDialog />
+  <RouterView />
+</template>
+
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
+import type { AxiosError } from 'axios'
 import { useToast } from 'primevue/usetoast'
 import ConfirmDialog from 'primevue/confirmdialog'
 import Toast from 'primevue/toast'
@@ -10,21 +17,18 @@ const router = useRouter()
 const toast = useToast()
 const auth = useAuthStore()
 
-api.interceptors.response.use(null, (error) => {
-  const status = error.response?.status
-  if (status === 401 && auth.user) {
-    auth.user = null
-    router.push('/login?expired=true')
+function handleError(error: AxiosError) {
+  if (error.response) {
+    if (error.response.status === 401 && auth.user) {
+      auth.user = null
+      router.push('/login?expired=true')
+    }
+    if (error.response.status === 403) {
+      toast.add({ severity: 'error', summary: "You don't have access", life: 3000 })
+    }
   }
-  if (status === 403) {
-    toast.add({ severity: 'error', summary: "You don't have access", life: 3000 })
-  }
-  return Promise.reject(error)
-})
-</script>
+  throw error
+}
 
-<template>
-  <Toast />
-  <ConfirmDialog />
-  <RouterView />
-</template>
+api.interceptors.response.use(null, handleError)
+</script>

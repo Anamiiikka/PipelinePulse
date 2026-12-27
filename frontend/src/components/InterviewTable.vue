@@ -1,16 +1,3 @@
-<script setup lang="ts">
-import Column from 'primevue/column'
-import DataTable from 'primevue/datatable'
-import MeetingPlace from './MeetingPlace.vue'
-import { formatDate, formatTime } from '@/utils/format'
-import type { Interview } from '@/types'
-
-defineProps<{
-  interviews: Interview[]
-  emptyText: string
-}>()
-</script>
-
 <template>
   <DataTable :value="interviews">
     <template #empty>{{ emptyText }}</template>
@@ -30,3 +17,16 @@ defineProps<{
     </Column>
   </DataTable>
 </template>
+
+<script setup lang="ts">
+import Column from 'primevue/column'
+import DataTable from 'primevue/datatable'
+import MeetingPlace from './MeetingPlace.vue'
+import { formatDate, formatTime } from '@/utils/format'
+import type { Interview } from '@/types'
+
+defineProps<{
+  interviews: Interview[]
+  emptyText: string
+}>()
+</script>

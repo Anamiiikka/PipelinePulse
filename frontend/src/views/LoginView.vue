@@ -1,48 +1,3 @@
-<script setup lang="ts">
-import { ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import Button from 'primevue/button'
-import Card from 'primevue/card'
-import InputText from 'primevue/inputtext'
-import Message from 'primevue/message'
-import { useAuthStore } from '@/stores/auth'
-import FieldError from '@/components/FieldError.vue'
-import { getErrorMessage, getFieldErrors } from '@/utils/errors'
-import type { FieldErrors } from '@/types'
-
-const route = useRoute()
-const router = useRouter()
-const auth = useAuthStore()
-
-const email = ref('')
-const password = ref('')
-const error = ref('')
-const errors = ref<FieldErrors>({})
-const loading = ref(false)
-
-if (route.query.expired) {
-  error.value = 'Session expired. Please log in again.'
-}
-
-async function login() {
-  error.value = ''
-  errors.value = {}
-  loading.value = true
-  try {
-    await auth.login(email.value, password.value)
-    if (auth.isCandidate && route.query.redirect) {
-      router.push(String(route.query.redirect))
-    } else {
-      router.push(auth.home)
-    }
-  } catch (e) {
-    errors.value = getFieldErrors(e)
-    error.value = getErrorMessage(e, 'Something went wrong')
-  }
-  loading.value = false
-}
-</script>
-
 <template>
   <main class="flex min-h-screen items-center justify-center bg-slate-50 p-4">
     <Card class="w-full max-w-sm">
@@ -73,3 +28,48 @@ async function login() {
     </Card>
   </main>
 </template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import Button from 'primevue/button'
+import Card from 'primevue/card'
+import InputText from 'primevue/inputtext'
+import Message from 'primevue/message'
+import { useAuthStore } from '@/stores/auth'
+import FieldError from '@/components/FieldError.vue'
+import { getFieldErrors, getFormMessage } from '@/utils/errors'
+import type { FieldErrors } from '@/types'
+
+const route = useRoute()
+const router = useRouter()
+const auth = useAuthStore()
+
+const email = ref('')
+const password = ref('')
+const error = ref('')
+const errors = ref<FieldErrors>({})
+const loading = ref(false)
+
+if (route.query.expired) {
+  error.value = 'Session expired. Please log in again.'
+}
+
+async function login() {
+  error.value = ''
+  errors.value = {}
+  loading.value = true
+  try {
+    await auth.login(email.value, password.value)
+    if (auth.isCandidate && route.query.redirect) {
+      router.push(String(route.query.redirect))
+    } else {
+      router.push(auth.home)
+    }
+  } catch (e) {
+    errors.value = getFieldErrors(e)
+    error.value = getFormMessage(e, 'Something went wrong')
+  }
+  loading.value = false
+}
+</script>

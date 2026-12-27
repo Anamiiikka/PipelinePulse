@@ -2,9 +2,11 @@ import { defineStore } from 'pinia'
 import { getUnreadCount } from '@/services/updates'
 
 export const useUpdatesStore = defineStore('updates', {
-  state: () => ({
-    unread: 0,
-  }),
+  state() {
+    return {
+      unread: 0,
+    }
+  },
   actions: {
     async loadUnread() {
       try {

@@ -1,63 +1,3 @@
-<script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { useRoute } from 'vue-router'
-import Button from 'primevue/button'
-import Card from 'primevue/card'
-import Message from 'primevue/message'
-import Tag from 'primevue/tag'
-import Textarea from 'primevue/textarea'
-import { apply, getMyApplications } from '@/services/applications'
-import { getOpenJob } from '@/services/jobs'
-import { useAuthStore } from '@/stores/auth'
-import { useUpdatesStore } from '@/stores/updates'
-import type { Job } from '@/types'
-
-const route = useRoute()
-const auth = useAuthStore()
-const updates = useUpdatesStore()
-const job = ref<Job | null>(null)
-const coverNote = ref('')
-const applied = ref(false)
-const error = ref('')
-const saving = ref(false)
-
-async function loadJob() {
-  try {
-    const response = await getOpenJob(Number(route.params.jobId))
-    job.value = response.data
-    if (auth.isCandidate) {
-      await checkApplied()
-    }
-  } catch (e: any) {
-    error.value = e.response?.data?.message || 'Could not load the job'
-  }
-}
-
-async function checkApplied() {
-  const response = await getMyApplications()
-  for (const application of response.data) {
-    if (application.jobId === Number(route.params.jobId)) {
-      applied.value = true
-    }
-  }
-}
-
-async function sendApplication() {
-  error.value = ''
-  saving.value = true
-  try {
-    await apply(Number(route.params.jobId), coverNote.value)
-    applied.value = true
-    updates.loadUnread()
-  } catch (e: any) {
-    error.value = e.response?.data?.message || 'Could not send your application'
-  }
-  saving.value = false
-}
-
-onMounted(loadJob)
-</script>
-
 <template>
   <RouterLink to="/careers" class="text-primary">Back to open jobs</RouterLink>
   <Message v-if="error" severity="error" class="mt-4">{{ error }}</Message>
@@ -94,3 +34,64 @@ onMounted(loadJob)
     </template>
   </Card>
 </template>
+
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
+import Button from 'primevue/button'
+import Card from 'primevue/card'
+import Message from 'primevue/message'
+import Tag from 'primevue/tag'
+import Textarea from 'primevue/textarea'
+import { apply, getMyApplications } from '@/services/applications'
+import { getOpenJob } from '@/services/jobs'
+import { useAuthStore } from '@/stores/auth'
+import { useUpdatesStore } from '@/stores/updates'
+import { getMessage } from '@/utils/errors'
+import type { Job } from '@/types'
+
+const route = useRoute()
+const auth = useAuthStore()
+const updates = useUpdatesStore()
+const job = ref<Job | null>(null)
+const coverNote = ref('')
+const applied = ref(false)
+const error = ref('')
+const saving = ref(false)
+
+async function loadJob() {
+  try {
+    const response = await getOpenJob(Number(route.params.jobId))
+    job.value = response.data
+    if (auth.isCandidate) {
+      await checkApplied()
+    }
+  } catch (e) {
+    error.value = getMessage(e, 'Could not load the job')
+  }
+}
+
+async function checkApplied() {
+  const response = await getMyApplications()
+  for (const application of response.data) {
+    if (application.jobId === Number(route.params.jobId)) {
+      applied.value = true
+    }
+  }
+}
+
+async function sendApplication() {
+  error.value = ''
+  saving.value = true
+  try {
+    await apply(Number(route.params.jobId), coverNote.value)
+    applied.value = true
+    updates.loadUnread()
+  } catch (e) {
+    error.value = getMessage(e, 'Could not send your application')
+  }
+  saving.value = false
+}
+
+onMounted(loadJob)
+</script>

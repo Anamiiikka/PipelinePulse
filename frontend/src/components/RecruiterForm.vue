@@ -1,35 +1,3 @@
-<script setup lang="ts">
-import { ref } from 'vue'
-import Button from 'primevue/button'
-import InputText from 'primevue/inputtext'
-import Message from 'primevue/message'
-import { addRecruiter } from '@/services/users'
-import FieldError from '@/components/FieldError.vue'
-import { getErrorMessage, getFieldErrors } from '@/utils/errors'
-import type { FieldErrors, RecruiterFormData } from '@/types'
-
-const emit = defineEmits(['saved', 'cancel'])
-
-const form = ref<RecruiterFormData>({ name: '', email: '', password: '' })
-const error = ref('')
-const errors = ref<FieldErrors>({})
-const saving = ref(false)
-
-async function save() {
-  error.value = ''
-  errors.value = {}
-  saving.value = true
-  try {
-    await addRecruiter(form.value)
-    emit('saved')
-  } catch (e) {
-    errors.value = getFieldErrors(e)
-    error.value = getErrorMessage(e, 'Could not add the recruiter')
-  }
-  saving.value = false
-}
-</script>
-
 <template>
   <form class="flex flex-col gap-4" novalidate @submit.prevent="save">
     <div class="flex flex-col gap-1">
@@ -55,3 +23,35 @@ async function save() {
     </div>
   </form>
 </template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import Button from 'primevue/button'
+import InputText from 'primevue/inputtext'
+import Message from 'primevue/message'
+import { addRecruiter } from '@/services/users'
+import FieldError from '@/components/FieldError.vue'
+import { getFieldErrors, getFormMessage } from '@/utils/errors'
+import type { FieldErrors, RecruiterFormData } from '@/types'
+
+const emit = defineEmits(['saved', 'cancel'])
+
+const form = ref<RecruiterFormData>({ name: '', email: '', password: '' })
+const error = ref('')
+const errors = ref<FieldErrors>({})
+const saving = ref(false)
+
+async function save() {
+  error.value = ''
+  errors.value = {}
+  saving.value = true
+  try {
+    await addRecruiter(form.value)
+    emit('saved')
+  } catch (e) {
+    errors.value = getFieldErrors(e)
+    error.value = getFormMessage(e, 'Could not add the recruiter')
+  }
+  saving.value = false
+}
+</script>

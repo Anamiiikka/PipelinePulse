@@ -1,29 +1,3 @@
-<script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { useToast } from 'primevue/usetoast'
-import Column from 'primevue/column'
-import DataTable from 'primevue/datatable'
-import StageTag from '@/components/StageTag.vue'
-import { getAttention } from '@/services/dashboard'
-import type { AttentionItem } from '@/types'
-
-const toast = useToast()
-const applications = ref<AttentionItem[]>([])
-const loading = ref(true)
-
-async function loadAttention() {
-  try {
-    const response = await getAttention()
-    applications.value = response.data
-  } catch {
-    toast.add({ severity: 'error', summary: 'Could not load the list', life: 3000 })
-  }
-  loading.value = false
-}
-
-onMounted(loadAttention)
-</script>
-
 <template>
   <div class="mb-4 flex items-center justify-between">
     <h1 class="text-2xl font-semibold text-slate-800">Needs Attention</h1>
@@ -50,3 +24,29 @@ onMounted(loadAttention)
     </Column>
   </DataTable>
 </template>
+
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import { useToast } from 'primevue/usetoast'
+import Column from 'primevue/column'
+import DataTable from 'primevue/datatable'
+import StageTag from '@/components/StageTag.vue'
+import { getAttention } from '@/services/dashboard'
+import type { AttentionItem } from '@/types'
+
+const toast = useToast()
+const applications = ref<AttentionItem[]>([])
+const loading = ref(true)
+
+async function loadAttention() {
+  try {
+    const response = await getAttention()
+    applications.value = response.data
+  } catch {
+    toast.add({ severity: 'error', summary: 'Could not load the list', life: 3000 })
+  }
+  loading.value = false
+}
+
+onMounted(loadAttention)
+</script>
