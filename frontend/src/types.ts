@@ -193,6 +193,11 @@ export interface RecruiterFormData {
   password: string
 }
 
+export interface ChangePasswordFormData {
+  currentPassword: string
+  newPassword: string
+}
+
 export interface ActivityFormData {
   type: ActivityType
   text: string

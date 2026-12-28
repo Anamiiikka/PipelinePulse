@@ -11,7 +11,7 @@
       <FieldError :text="errors.email" />
     </div>
     <div class="flex flex-col gap-1">
-      <label for="password">Temporary password</label>
+      <label for="password">Create password</label>
       <InputText id="password" v-model="form.password" minlength="8" maxlength="72" autocomplete="off" />
       <FieldError :text="errors.password" />
       <small class="text-slate-500">At least 8 characters. Give it to the recruiter in person.</small>

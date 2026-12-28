@@ -26,6 +26,7 @@
     <template #end>
       <div v-if="auth.user" class="flex items-center gap-4">
         <span class="text-sm">{{ auth.user.name }}</span>
+        <Button v-if="auth.isStaff" label="Change password" size="small" severity="secondary" text @click="showPassword = true" />
         <Button label="Log out" size="small" severity="secondary" outlined @click="logout" />
       </div>
       <div v-else class="flex gap-4">
@@ -34,15 +35,21 @@
       </div>
     </template>
   </Toolbar>
+
+  <Dialog v-model:visible="showPassword" modal header="Change password" class="w-full max-w-md">
+    <ChangePasswordForm @saved="onPasswordChanged" @cancel="showPassword = false" />
+  </Dialog>
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useToast } from 'primevue/usetoast'
 import Badge from 'primevue/badge'
 import Button from 'primevue/button'
+import Dialog from 'primevue/dialog'
 import Toolbar from 'primevue/toolbar'
+import ChangePasswordForm from '@/components/ChangePasswordForm.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useUpdatesStore } from '@/stores/updates'
 
@@ -50,6 +57,12 @@ const router = useRouter()
 const toast = useToast()
 const auth = useAuthStore()
 const updates = useUpdatesStore()
+const showPassword = ref(false)
+
+function onPasswordChanged() {
+  showPassword.value = false
+  toast.add({ severity: 'success', summary: 'Password changed', life: 3000 })
+}
 
 async function logout() {
   try {

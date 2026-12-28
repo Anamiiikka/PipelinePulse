@@ -1,6 +1,7 @@
 package com.example.Pipelinepulse.controller;
 
 import com.example.Pipelinepulse.config.AuthFilter;
+import com.example.Pipelinepulse.dto.ChangePasswordRequest;
 import com.example.Pipelinepulse.dto.LoginRequest;
 import com.example.Pipelinepulse.dto.RegisterRequest;
 import com.example.Pipelinepulse.dto.UserResponse;
@@ -59,6 +60,15 @@ public class AuthController {
     @GetMapping("/me")
     public UserResponse me(@AuthenticationPrincipal User user) {
         return UserResponse.from(user);
+    }
+
+    @PutMapping("/password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changePassword(@AuthenticationPrincipal User user, @Valid @RequestBody ChangePasswordRequest request,
+                               HttpServletResponse response) {
+        authService.changePassword(user, request.getCurrentPassword(), request.getNewPassword());
+        // The old token stops working, so give this browser a new one
+        setCookie(response, jwtService.createToken(user.getId()), JwtService.TOKEN_TIME);
     }
 
     private void setCookie(HttpServletResponse response, String value, Duration maxAge) {

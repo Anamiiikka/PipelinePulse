@@ -2,7 +2,7 @@
   <form class="flex flex-col gap-4" novalidate @submit.prevent="save">
     <p>{{ user.name }} will be logged out and has to use the new password.</p>
     <div class="flex flex-col gap-1">
-      <label for="new-password">New temporary password</label>
+      <label for="new-password">Create password</label>
       <InputText id="new-password" v-model="password" minlength="8" maxlength="72" autocomplete="off" />
       <FieldError :text="errors.password" />
     </div>

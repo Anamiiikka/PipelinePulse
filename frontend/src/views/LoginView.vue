@@ -11,7 +11,14 @@
           </div>
           <div class="flex flex-col gap-1">
             <label for="password">Password</label>
-            <InputText id="password" v-model="password" type="password" autocomplete="current-password" />
+            <Password
+              v-model="password"
+              inputId="password"
+              :inputProps="{ autocomplete: 'current-password' }"
+              :feedback="false"
+              toggleMask
+              fluid
+            />
             <FieldError :text="errors.password" />
           </div>
           <Message v-if="error" severity="error">{{ error }}</Message>
@@ -36,6 +43,7 @@ import Button from 'primevue/button'
 import Card from 'primevue/card'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
+import Password from 'primevue/password'
 import { useAuthStore } from '@/stores/auth'
 import FieldError from '@/components/FieldError.vue'
 import { getFieldErrors, getFormMessage } from '@/utils/errors'

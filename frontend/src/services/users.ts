@@ -1,5 +1,5 @@
 import api from './api'
-import type { RecruiterFormData, User } from '@/types'
+import type { ChangePasswordFormData, RecruiterFormData, User } from '@/types'
 
 export function getRecruiters() {
   return api.get<User[]>('/users')
@@ -15,4 +15,8 @@ export function changeUserActive(id: number, active: boolean) {
 
 export function resetPassword(id: number, password: string) {
   return api.put(`/users/${id}/password`, { password })
+}
+
+export function changePassword(passwords: ChangePasswordFormData) {
+  return api.put('/auth/password', passwords)
 }
