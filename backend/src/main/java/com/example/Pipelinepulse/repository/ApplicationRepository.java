@@ -12,9 +12,11 @@ public interface ApplicationRepository extends JpaRepository<Application, Long> 
 
     boolean existsByCandidateIdAndJobId(Long candidateId, Long jobId);
 
-    List<Application> findByCandidateIdOrderByCreatedAtDesc(Long candidateId);
+    @Query("select a from Application a where a.candidate.id = :candidateId order by a.createdAt desc")
+    List<Application> findForCandidate(Long candidateId);
 
-    List<Application> findByCurrentStageAndStageEnteredAtBefore(Stage stage, Instant time);
+    @Query("select a from Application a where a.currentStage = :stage and a.stageEnteredAt < :time")
+    List<Application> findWaitingSince(Stage stage, Instant time);
 
     long countByCurrentStage(Stage stage);
 

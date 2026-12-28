@@ -95,7 +95,7 @@ public class InterviewService {
     }
 
     public void cancelUpcoming(Long applicationId) {
-        for (Interview interview : interviewRepository.findByApplicationIdOrderByScheduledAtDesc(applicationId)) {
+        for (Interview interview : interviewRepository.findForApplication(applicationId)) {
             if (interview.getStatus() == InterviewStatus.SCHEDULED && interview.getEndsAt().isAfter(Instant.now())) {
                 cancel(interview.getId());
             }
@@ -113,16 +113,16 @@ public class InterviewService {
     }
 
     public List<InterviewResponse> getByApplication(Long applicationId) {
-        return toResponses(interviewRepository.findByApplicationIdOrderByScheduledAtDesc(applicationId));
+        return toResponses(interviewRepository.findForApplication(applicationId));
     }
 
     public List<InterviewResponse> getUpcoming() {
-        return toResponses(interviewRepository.findByStatusAndEndsAtAfterOrderByScheduledAt(
+        return toResponses(interviewRepository.findUpcoming(
                 InterviewStatus.SCHEDULED, Instant.now()));
     }
 
     public List<InterviewResponse> getFeedbackPending() {
-        return toResponses(interviewRepository.findByStatusAndEndsAtLessThanEqualOrderByEndsAt(
+        return toResponses(interviewRepository.findFinished(
                 InterviewStatus.SCHEDULED, Instant.now()));
     }
 
@@ -163,22 +163,18 @@ public class InterviewService {
     private void checkClash(Interview interview, Long ownId) {
         Instant start = interview.getScheduledAt();
         Instant end = interview.getEndsAt();
-        Interview clash = interviewRepository
-                .findFirstByInterviewerIdAndStatusAndScheduledAtLessThanAndEndsAtGreaterThanAndIdNot(
-                        interview.getInterviewer().getId(), InterviewStatus.SCHEDULED, end, start, ownId)
-                .orElse(null);
-        if (clash != null) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    interview.getInterviewer().getName() + " already has an interview " + describeTime(clash));
+        List<Interview> interviewerClashes = interviewRepository.findInterviewerClashes(
+                interview.getInterviewer().getId(), InterviewStatus.SCHEDULED, start, end, ownId);
+        if (!interviewerClashes.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, interview.getInterviewer().getName()
+                    + " already has an interview " + describeTime(interviewerClashes.get(0)));
         }
 
-        clash = interviewRepository
-                .findFirstByApplicationCandidateIdAndStatusAndScheduledAtLessThanAndEndsAtGreaterThanAndIdNot(
-                        interview.getApplication().getCandidate().getId(), InterviewStatus.SCHEDULED, end, start, ownId)
-                .orElse(null);
-        if (clash != null) {
+        List<Interview> candidateClashes = interviewRepository.findCandidateClashes(
+                interview.getApplication().getCandidate().getId(), InterviewStatus.SCHEDULED, start, end, ownId);
+        if (!candidateClashes.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "This candidate already has an interview " + describeTime(clash));
+                    "This candidate already has an interview " + describeTime(candidateClashes.get(0)));
         }
     }
 

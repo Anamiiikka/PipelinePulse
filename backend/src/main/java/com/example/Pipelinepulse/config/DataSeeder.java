@@ -131,7 +131,7 @@ public class DataSeeder implements CommandLineRunner {
             String jobTitle = application.getJob().getTitle();
             String oldStatus = "";
             CandidateUpdate lastUpdate = null;
-            for (StageHistory history : stageHistoryRepository.findByApplicationIdOrderByChangedAt(application.getId())) {
+            for (StageHistory history : stageHistoryRepository.findOldestFirst(application.getId())) {
                 String status = candidateUpdateService.getStatus(history.getToStage());
                 if (status.equals(oldStatus)) {
                     continue;

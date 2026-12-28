@@ -56,7 +56,7 @@ public class ApplicationService {
     public List<MyApplicationResponse> getMine(User user) {
         Candidate candidate = findCandidate(user);
         List<MyApplicationResponse> result = new ArrayList<>();
-        for (Application application : applicationRepository.findByCandidateIdOrderByCreatedAtDesc(candidate.getId())) {
+        for (Application application : applicationRepository.findForCandidate(candidate.getId())) {
             result.add(toMyApplication(application));
         }
         return result;
@@ -72,7 +72,7 @@ public class ApplicationService {
 
     public List<ApplicationResponse> getByCandidate(Long candidateId) {
         List<ApplicationResponse> result = new ArrayList<>();
-        for (Application application : applicationRepository.findByCandidateIdOrderByCreatedAtDesc(candidateId)) {
+        for (Application application : applicationRepository.findForCandidate(candidateId)) {
             result.add(ApplicationResponse.from(application));
         }
         return result;
@@ -114,7 +114,7 @@ public class ApplicationService {
     public List<StageHistoryResponse> getHistory(Long id) {
         findApplication(id);
         List<StageHistoryResponse> result = new ArrayList<>();
-        for (StageHistory history : stageHistoryRepository.findByApplicationIdOrderByChangedAtDesc(id)) {
+        for (StageHistory history : stageHistoryRepository.findNewestFirst(id)) {
             result.add(StageHistoryResponse.from(history));
         }
         return result;
@@ -123,7 +123,7 @@ public class ApplicationService {
     public List<ActivityResponse> getActivities(Long id) {
         findApplication(id);
         List<ActivityResponse> result = new ArrayList<>();
-        for (Activity activity : activityRepository.findByApplicationIdOrderByCreatedAtDesc(id)) {
+        for (Activity activity : activityRepository.findForApplication(id)) {
             result.add(ActivityResponse.from(activity));
         }
         return result;
@@ -148,12 +148,10 @@ public class ApplicationService {
         Stage stage = application.getCurrentStage();
         MyInterviewResponse nextInterview = null;
         if (stage != Stage.PLACED && stage != Stage.REJECTED) {
-            Interview interview = interviewRepository
-                    .findFirstByApplicationIdAndStatusAndEndsAtAfterOrderByScheduledAt(
-                            application.getId(), InterviewStatus.SCHEDULED, Instant.now())
-                    .orElse(null);
-            if (interview != null) {
-                nextInterview = MyInterviewResponse.from(interview);
+            List<Interview> interviews = interviewRepository.findUpcomingForApplication(
+                    application.getId(), InterviewStatus.SCHEDULED, Instant.now());
+            if (!interviews.isEmpty()) {
+                nextInterview = MyInterviewResponse.from(interviews.get(0));
             }
         }
         return MyApplicationResponse.from(application, candidateUpdateService.getStatus(stage), nextInterview);

@@ -32,7 +32,7 @@ public class UserService {
 
     public List<UserResponse> getActiveStaff() {
         List<UserResponse> result = new ArrayList<>();
-        for (User user : userRepository.findByActiveTrueAndRoleNotOrderByName(Role.CANDIDATE)) {
+        for (User user : userRepository.findActiveWithoutRole(Role.CANDIDATE)) {
             result.add(UserResponse.from(user));
         }
         return result;

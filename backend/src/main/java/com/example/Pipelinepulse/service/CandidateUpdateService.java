@@ -63,20 +63,20 @@ public class CandidateUpdateService {
     }
 
     public List<CandidateUpdateResponse> getMine(User user) {
-        return toResponses(candidateUpdateRepository.findByApplicationCandidateUserIdOrderByCreatedAtDesc(user.getId()));
+        return toResponses(candidateUpdateRepository.findForUser(user.getId()));
     }
 
     public List<CandidateUpdateResponse> getByApplication(Long applicationId) {
-        return toResponses(candidateUpdateRepository.findByApplicationIdOrderByCreatedAtDesc(applicationId));
+        return toResponses(candidateUpdateRepository.findForApplication(applicationId));
     }
 
     public long getUnreadCount(User user) {
-        return candidateUpdateRepository.countByApplicationCandidateUserIdAndSeenAtIsNull(user.getId());
+        return candidateUpdateRepository.countUnseen(user.getId());
     }
 
     public void markAllSeen(User user) {
         Instant now = Instant.now();
-        for (CandidateUpdate update : candidateUpdateRepository.findByApplicationCandidateUserIdAndSeenAtIsNull(user.getId())) {
+        for (CandidateUpdate update : candidateUpdateRepository.findUnseen(user.getId())) {
             update.setSeenAt(now);
             candidateUpdateRepository.save(update);
         }

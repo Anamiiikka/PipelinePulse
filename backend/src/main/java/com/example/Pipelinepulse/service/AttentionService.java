@@ -28,7 +28,7 @@ public class AttentionService {
         for (StageLimit limit : stageLimitRepository.findAll()) {
             Instant oldest = now.minus(limit.getMaxDays(), ChronoUnit.DAYS);
             List<Application> applications =
-                    applicationRepository.findByCurrentStageAndStageEnteredAtBefore(limit.getStage(), oldest);
+                    applicationRepository.findWaitingSince(limit.getStage(), oldest);
             for (Application application : applications) {
                 Instant dueAt = application.getStageEnteredAt().plus(limit.getMaxDays(), ChronoUnit.DAYS);
                 long daysOver = ChronoUnit.DAYS.between(dueAt, now);

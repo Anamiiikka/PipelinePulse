@@ -26,7 +26,7 @@ public class JobService {
 
     public List<JobResponse> getAll() {
         List<JobResponse> result = new ArrayList<>();
-        for (Job job : jobRepository.findAllByOrderByCreatedAtDesc()) {
+        for (Job job : jobRepository.findNewestFirst()) {
             result.add(JobResponse.from(job));
         }
         return result;
@@ -38,7 +38,7 @@ public class JobService {
 
     public List<JobResponse> getOpenJobs() {
         List<JobResponse> result = new ArrayList<>();
-        for (Job job : jobRepository.findByStatusOrderByCreatedAtDesc(JobStatus.OPEN)) {
+        for (Job job : jobRepository.findWithStatus(JobStatus.OPEN)) {
             result.add(JobResponse.from(job));
         }
         return result;
