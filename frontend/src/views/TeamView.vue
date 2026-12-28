@@ -36,24 +36,30 @@
   </Dialog>
 
   <Dialog v-model:visible="showReset" modal header="Reset password" class="w-full max-w-md">
-    <ResetPasswordForm v-if="selectedUser" :user="selectedUser" @saved="onReset" @cancel="showReset = false" />
+    <ResetPasswordForm
+      v-if="selectedUser"
+      :userId="selectedUser.id"
+      :userName="selectedUser.name"
+      @saved="onReset"
+      @cancel="showReset = false"
+    />
   </Dialog>
 </template>
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { useToast } from 'primevue/usetoast'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
 import Dialog from 'primevue/dialog'
 import Tag from 'primevue/tag'
+import { useMessages } from '@/composables/useMessages'
 import RecruiterForm from '@/components/RecruiterForm.vue'
 import ResetPasswordForm from '@/components/ResetPasswordForm.vue'
 import { changeUserActive, getRecruiters } from '@/services/users'
 import type { User } from '@/types'
 
-const toast = useToast()
+const { showSuccess, showError } = useMessages()
 const recruiters = ref<User[]>([])
 const loading = ref(true)
 const showAdd = ref(false)
@@ -66,14 +72,14 @@ async function loadRecruiters() {
     const response = await getRecruiters()
     recruiters.value = response.data
   } catch {
-    toast.add({ severity: 'error', summary: 'Could not load the team', life: 3000 })
+    showError('Could not load the team')
   }
   loading.value = false
 }
 
 function onAdded() {
   showAdd.value = false
-  toast.add({ severity: 'success', summary: 'Recruiter added', life: 3000 })
+  showSuccess('Recruiter added')
   loadRecruiters()
 }
 
@@ -84,7 +90,7 @@ function openReset(user: User) {
 
 function onReset() {
   showReset.value = false
-  toast.add({ severity: 'success', summary: 'Password reset', life: 3000 })
+  showSuccess('Password reset')
 }
 
 async function changeActive(user: User, active: boolean) {
@@ -92,7 +98,7 @@ async function changeActive(user: User, active: boolean) {
     await changeUserActive(user.id, active)
     loadRecruiters()
   } catch {
-    toast.add({ severity: 'error', summary: 'Could not change the account', life: 3000 })
+    showError('Could not change the account')
   }
 }
 

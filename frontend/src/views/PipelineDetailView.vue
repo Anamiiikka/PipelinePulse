@@ -75,11 +75,11 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useConfirm } from 'primevue/useconfirm'
-import { useToast } from 'primevue/usetoast'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import Select from 'primevue/select'
+import { useMessages } from '@/composables/useMessages'
 import ActivityPanel from '@/components/ActivityPanel.vue'
 import InterviewPanel from '@/components/InterviewPanel.vue'
 import ResumeLink from '@/components/ResumeLink.vue'
@@ -93,8 +93,9 @@ import { formatDate, stageLabel, stages } from '@/utils/format'
 import type { ApplicationDetail, CandidateUpdate, Stage, StageChange } from '@/types'
 
 const route = useRoute()
+const applicationId = Number(route.params.id)
 const confirm = useConfirm()
-const toast = useToast()
+const { showError } = useMessages()
 const application = ref<ApplicationDetail | null>(null)
 const history = ref<StageChange[]>([])
 const updates = ref<CandidateUpdate[]>([])
@@ -112,11 +113,11 @@ const isClosed = computed(() => {
 
 async function loadApplication() {
   try {
-    const response = await getApplication(Number(route.params.id))
+    const response = await getApplication(applicationId)
     application.value = response.data
-    const historyResponse = await getHistory(Number(route.params.id))
+    const historyResponse = await getHistory(applicationId)
     history.value = historyResponse.data
-    const updatesResponse = await getApplicationUpdates(Number(route.params.id))
+    const updatesResponse = await getApplicationUpdates(applicationId)
     updates.value = updatesResponse.data
   } catch (e) {
     error.value = getMessage(e, 'Could not load the application')
@@ -126,9 +127,9 @@ async function loadApplication() {
 async function saveNextStage() {
   saving.value = true
   try {
-    await moveToNextStage(Number(route.params.id))
+    await moveToNextStage(applicationId)
   } catch (e) {
-    toast.add({ severity: 'error', summary: getMessage(e, 'Could not move the application'), life: 3000 })
+    showError(getMessage(e, 'Could not move the application'))
   }
   await loadApplication()
   saving.value = false
@@ -137,11 +138,11 @@ async function saveNextStage() {
 async function saveStage(stage: Stage, reasonText: string) {
   saving.value = true
   try {
-    await changeStage(Number(route.params.id), stage, reasonText)
+    await changeStage(applicationId, stage, reasonText)
     newStage.value = null
     reason.value = ''
   } catch (e) {
-    toast.add({ severity: 'error', summary: getMessage(e, 'Could not change the stage'), life: 3000 })
+    showError(getMessage(e, 'Could not change the stage'))
   }
   await loadApplication()
   saving.value = false

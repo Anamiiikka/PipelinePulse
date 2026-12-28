@@ -44,24 +44,24 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useToast } from 'primevue/usetoast'
 import Badge from 'primevue/badge'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import Toolbar from 'primevue/toolbar'
+import { useMessages } from '@/composables/useMessages'
 import ChangePasswordForm from '@/components/ChangePasswordForm.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useUpdatesStore } from '@/stores/updates'
 
 const router = useRouter()
-const toast = useToast()
+const { showSuccess, showError } = useMessages()
 const auth = useAuthStore()
 const updates = useUpdatesStore()
 const showPassword = ref(false)
 
 function onPasswordChanged() {
   showPassword.value = false
-  toast.add({ severity: 'success', summary: 'Password changed', life: 3000 })
+  showSuccess('Password changed')
 }
 
 async function logout() {
@@ -69,7 +69,7 @@ async function logout() {
     await auth.logout()
     router.push('/login')
   } catch {
-    toast.add({ severity: 'error', summary: 'Could not log out. Please try again.', life: 3000 })
+    showError('Could not log out. Please try again.')
   }
 }
 

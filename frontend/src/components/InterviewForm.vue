@@ -55,8 +55,8 @@ import Select from 'primevue/select'
 import { getStaff, scheduleInterview, updateInterview } from '@/services/interviews'
 import { toDateInput } from '@/utils/format'
 import FieldError from '@/components/FieldError.vue'
-import { getFieldErrors, getFormMessage } from '@/utils/errors'
-import type { FieldErrors, Interview, InterviewFormData, InterviewRequest, User } from '@/types'
+import { useForm } from '@/composables/useForm'
+import type { Interview, InterviewFormData, InterviewRequest, User } from '@/types'
 
 const props = defineProps<{
   applicationId: number
@@ -79,9 +79,7 @@ const form = ref<InterviewFormData>({
   meetingPlace: '',
   interviewerId: null,
 })
-const error = ref('')
-const errors = ref<FieldErrors>({})
-const saving = ref(false)
+const { error, errors, saving, startSaving, showFormErrors } = useForm()
 
 if (props.interview) {
   const start = new Date(props.interview.startsAt)
@@ -104,9 +102,7 @@ async function loadStaff() {
 }
 
 async function save() {
-  error.value = ''
-  errors.value = {}
-  saving.value = true
+  startSaving()
   const request: InterviewRequest = {
     round: form.value.round,
     startsAt: new Date(form.value.startsAt),
@@ -123,8 +119,7 @@ async function save() {
     }
     emit('saved')
   } catch (e) {
-    errors.value = getFieldErrors(e)
-    error.value = getFormMessage(e, 'Could not save the interview')
+    showFormErrors(e, 'Could not save the interview')
   }
   saving.value = false
 }

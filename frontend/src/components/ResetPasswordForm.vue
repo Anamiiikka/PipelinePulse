@@ -1,6 +1,6 @@
 <template>
   <form class="flex flex-col gap-4" novalidate @submit.prevent="save">
-    <p>{{ user.name }} will be logged out and has to use the new password.</p>
+    <p>{{ userName }} will be logged out and has to use the new password.</p>
     <div class="flex flex-col gap-1">
       <label for="new-password">Create password</label>
       <InputText id="new-password" v-model="password" minlength="8" maxlength="72" autocomplete="off" />
@@ -21,29 +21,24 @@ import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import { resetPassword } from '@/services/users'
 import FieldError from '@/components/FieldError.vue'
-import { getFieldErrors, getFormMessage } from '@/utils/errors'
-import type { FieldErrors } from '@/types'
+import { useForm } from '@/composables/useForm'
 
 const props = defineProps<{
-  user: { id: number; name: string }
+  userId: number
+  userName: string
 }>()
 const emit = defineEmits(['saved', 'cancel'])
 
 const password = ref('')
-const error = ref('')
-const errors = ref<FieldErrors>({})
-const saving = ref(false)
+const { error, errors, saving, startSaving, showFormErrors } = useForm()
 
 async function save() {
-  error.value = ''
-  errors.value = {}
-  saving.value = true
+  startSaving()
   try {
-    await resetPassword(props.user.id, password.value)
+    await resetPassword(props.userId, password.value)
     emit('saved')
   } catch (e) {
-    errors.value = getFieldErrors(e)
-    error.value = getFormMessage(e, 'Could not reset the password')
+    showFormErrors(e, 'Could not reset the password')
   }
   saving.value = false
 }

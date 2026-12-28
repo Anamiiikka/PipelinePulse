@@ -18,21 +18,19 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { useToast } from 'primevue/usetoast'
 import Button from 'primevue/button'
 import Card from 'primevue/card'
 import Message from 'primevue/message'
+import { useMessages } from '@/composables/useMessages'
 import ProfileFields from '@/components/ProfileFields.vue'
 import { getProfile, updateProfile } from '@/services/candidates'
-import { getFieldErrors, getFormMessage } from '@/utils/errors'
-import type { Candidate, FieldErrors, ProfileFormData } from '@/types'
+import { useForm } from '@/composables/useForm'
+import type { Candidate, ProfileFormData } from '@/types'
 
-const toast = useToast()
+const { showSuccess } = useMessages()
 const profile = ref<Candidate | null>(null)
 const form = ref<ProfileFormData | null>(null)
-const error = ref('')
-const errors = ref<FieldErrors>({})
-const saving = ref(false)
+const { error, errors, saving, startSaving, showFormErrors } = useForm()
 
 async function loadProfile() {
   try {
@@ -58,17 +56,14 @@ async function save() {
   if (!form.value) {
     return
   }
-  error.value = ''
-  errors.value = {}
-  saving.value = true
+  startSaving()
   try {
     await updateProfile(form.value)
-    toast.add({ severity: 'success', summary: 'Profile saved', life: 3000 })
+    showSuccess('Profile saved')
     form.value = null
     await loadProfile()
   } catch (e) {
-    errors.value = getFieldErrors(e)
-    error.value = getFormMessage(e, 'Could not save your profile')
+    showFormErrors(e, 'Could not save your profile')
   }
   saving.value = false
 }

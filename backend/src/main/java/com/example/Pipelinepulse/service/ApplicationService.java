@@ -25,6 +25,7 @@ public class ApplicationService {
     private final JobRepository jobRepository;
     private final InterviewRepository interviewRepository;
     private final StageService stageService;
+    private final InterviewService interviewService;
     private final CandidateUpdateService candidateUpdateService;
 
     public MyApplicationResponse apply(User user, ApplyRequest request) {
@@ -89,6 +90,7 @@ public class ApplicationService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This application is closed");
         }
         stageService.changeStage(application, nextStage, "Moved to next stage", user);
+        cancelInterviewsIfClosed(application);
         candidateUpdateService.saveStatusChange(application, oldStage);
         return ApplicationDetailResponse.from(application);
     }
@@ -104,6 +106,7 @@ public class ApplicationService {
             reason = "Manual update";
         }
         stageService.changeStage(application, request.getStage(), reason, user);
+        cancelInterviewsIfClosed(application);
         candidateUpdateService.saveStatusChange(application, oldStage);
         return ApplicationDetailResponse.from(application);
     }
@@ -154,6 +157,13 @@ public class ApplicationService {
             }
         }
         return MyApplicationResponse.from(application, candidateUpdateService.getStatus(stage), nextInterview);
+    }
+
+    private void cancelInterviewsIfClosed(Application application) {
+        Stage stage = application.getCurrentStage();
+        if (stage == Stage.PLACED || stage == Stage.REJECTED) {
+            interviewService.cancelUpcoming(application.getId());
+        }
     }
 
     private Stage getNextStage(Stage stage) {

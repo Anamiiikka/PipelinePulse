@@ -51,6 +51,7 @@ import { getMessage } from '@/utils/errors'
 import type { Job } from '@/types'
 
 const route = useRoute()
+const jobId = Number(route.params.jobId)
 const auth = useAuthStore()
 const updates = useUpdatesStore()
 const job = ref<Job | null>(null)
@@ -61,7 +62,7 @@ const saving = ref(false)
 
 async function loadJob() {
   try {
-    const response = await getOpenJob(Number(route.params.jobId))
+    const response = await getOpenJob(jobId)
     job.value = response.data
     if (auth.isCandidate) {
       await checkApplied()
@@ -74,7 +75,7 @@ async function loadJob() {
 async function checkApplied() {
   const response = await getMyApplications()
   for (const application of response.data) {
-    if (application.jobId === Number(route.params.jobId)) {
+    if (application.jobId === jobId) {
       applied.value = true
     }
   }
@@ -84,7 +85,7 @@ async function sendApplication() {
   error.value = ''
   saving.value = true
   try {
-    await apply(Number(route.params.jobId), coverNote.value)
+    await apply(jobId, coverNote.value)
     applied.value = true
     updates.loadUnread()
   } catch (e) {

@@ -28,16 +28,16 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { useToast } from 'primevue/usetoast'
 import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
 import Tag from 'primevue/tag'
+import { useMessages } from '@/composables/useMessages'
 import MeetingPlace from '@/components/MeetingPlace.vue'
 import { getMyApplications } from '@/services/applications'
 import { formatDate, formatTime } from '@/utils/format'
 import type { MyApplication } from '@/types'
 
-const toast = useToast()
+const { showError } = useMessages()
 const applications = ref<MyApplication[]>([])
 const loading = ref(true)
 
@@ -46,7 +46,7 @@ async function loadApplications() {
     const response = await getMyApplications()
     applications.value = response.data
   } catch {
-    toast.add({ severity: 'error', summary: 'Could not load your applications', life: 3000 })
+    showError('Could not load your applications')
   }
   loading.value = false
 }

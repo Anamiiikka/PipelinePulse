@@ -50,33 +50,22 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { useToast } from 'primevue/usetoast'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
 import Dialog from 'primevue/dialog'
 import Tag from 'primevue/tag'
+import { useMessages } from '@/composables/useMessages'
 import JobForm from '@/components/JobForm.vue'
-import { changeJobStatus, getJobs } from '@/services/jobs'
+import { useJobs } from '@/composables/useJobs'
+import { changeJobStatus } from '@/services/jobs'
 import type { Job, JobStatus } from '@/types'
 
-const toast = useToast()
-const jobs = ref<Job[]>([])
-const loading = ref(true)
+const { showError } = useMessages()
+const { jobs, loading, loadJobs } = useJobs()
 const showForm = ref(false)
 const selectedJob = ref<Job | null>(null)
 const formTitle = ref('')
-
-async function loadJobs() {
-  loading.value = true
-  try {
-    const response = await getJobs()
-    jobs.value = response.data
-  } catch {
-    toast.add({ severity: 'error', summary: 'Could not load jobs', life: 3000 })
-  }
-  loading.value = false
-}
 
 function openForm(job: Job | null) {
   selectedJob.value = job
@@ -98,7 +87,7 @@ async function changeStatus(job: Job, status: JobStatus) {
     await changeJobStatus(job.id, status)
     loadJobs()
   } catch {
-    toast.add({ severity: 'error', summary: 'Could not change the status', life: 3000 })
+    showError('Could not change the status')
   }
 }
 

@@ -28,7 +28,7 @@
           </div>
           <ProfileFields :form="form" :errors="errors" />
           <Message v-if="error" severity="error">{{ error }}</Message>
-          <Button type="submit" label="Sign up" :loading="loading" />
+          <Button type="submit" label="Sign up" :loading="saving" />
           <p class="text-sm">
             Already have an account?
             <RouterLink :to="{ path: '/login', query: { redirect: route.query.redirect } }" class="text-primary">Log in</RouterLink>
@@ -49,8 +49,8 @@ import Message from 'primevue/message'
 import ProfileFields from '@/components/ProfileFields.vue'
 import { useAuthStore } from '@/stores/auth'
 import FieldError from '@/components/FieldError.vue'
-import { getFieldErrors, getFormMessage } from '@/utils/errors'
-import type { FieldErrors, RegisterFormData } from '@/types'
+import { useForm } from '@/composables/useForm'
+import type { RegisterFormData } from '@/types'
 
 const route = useRoute()
 const router = useRouter()
@@ -66,14 +66,10 @@ const form = ref<RegisterFormData>({
   skillIds: [],
   newSkills: [],
 })
-const error = ref('')
-const errors = ref<FieldErrors>({})
-const loading = ref(false)
+const { error, errors, saving, startSaving, showFormErrors } = useForm()
 
 async function register() {
-  error.value = ''
-  errors.value = {}
-  loading.value = true
+  startSaving()
   try {
     await auth.register(form.value)
     if (route.query.redirect) {
@@ -82,9 +78,8 @@ async function register() {
       router.push('/careers')
     }
   } catch (e) {
-    errors.value = getFieldErrors(e)
-    error.value = getFormMessage(e, 'Something went wrong')
+    showFormErrors(e, 'Something went wrong')
   }
-  loading.value = false
+  saving.value = false
 }
 </script>

@@ -37,8 +37,8 @@ import Textarea from 'primevue/textarea'
 import SkillSelect from './SkillSelect.vue'
 import { createJob, updateJob } from '@/services/jobs'
 import FieldError from '@/components/FieldError.vue'
-import { getFieldErrors, getFormMessage } from '@/utils/errors'
-import type { FieldErrors, Job, JobFormData } from '@/types'
+import { useForm } from '@/composables/useForm'
+import type { Job, JobFormData } from '@/types'
 
 const props = defineProps<{
   job: Job | null
@@ -61,14 +61,10 @@ if (props.job) {
   }
 }
 
-const error = ref('')
-const errors = ref<FieldErrors>({})
-const saving = ref(false)
+const { error, errors, saving, startSaving, showFormErrors } = useForm()
 
 async function save() {
-  error.value = ''
-  errors.value = {}
-  saving.value = true
+  startSaving()
   try {
     if (props.job) {
       await updateJob(props.job.id, form.value)
@@ -77,8 +73,7 @@ async function save() {
     }
     emit('saved')
   } catch (e) {
-    errors.value = getFieldErrors(e)
-    error.value = getFormMessage(e, 'Could not save the job')
+    showFormErrors(e, 'Could not save the job')
   }
   saving.value = false
 }

@@ -47,7 +47,6 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { useToast } from 'primevue/usetoast'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
@@ -55,17 +54,18 @@ import type { DataTablePageEvent } from 'primevue/datatable'
 import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
+import { useMessages } from '@/composables/useMessages'
 import { getCandidates } from '@/services/candidates'
-import { getSkills } from '@/services/skills'
-import type { Candidate, Skill } from '@/types'
+import { useSkills } from '@/composables/useSkills'
+import type { Candidate } from '@/types'
 
-const toast = useToast()
+const { showError } = useMessages()
 const candidates = ref<Candidate[]>([])
 const total = ref(0)
 const page = ref(0)
 const search = ref('')
 const skillId = ref<number | null>(null)
-const skills = ref<Skill[]>([])
+const { skills, loadSkills } = useSkills()
 const loading = ref(true)
 
 async function loadCandidates() {
@@ -75,18 +75,9 @@ async function loadCandidates() {
     candidates.value = response.data.candidates
     total.value = response.data.total
   } catch {
-    toast.add({ severity: 'error', summary: 'Could not load candidates', life: 3000 })
+    showError('Could not load candidates')
   }
   loading.value = false
-}
-
-async function loadSkills() {
-  try {
-    const response = await getSkills()
-    skills.value = response.data
-  } catch {
-    toast.add({ severity: 'error', summary: 'Could not load skills', life: 3000 })
-  }
 }
 
 function applyFilters() {

@@ -7,14 +7,14 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 import type { AxiosError } from 'axios'
-import { useToast } from 'primevue/usetoast'
 import ConfirmDialog from 'primevue/confirmdialog'
 import Toast from 'primevue/toast'
+import { useMessages } from '@/composables/useMessages'
 import api from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
 
 const router = useRouter()
-const toast = useToast()
+const { showError } = useMessages()
 const auth = useAuthStore()
 
 function handleError(error: AxiosError) {
@@ -24,7 +24,7 @@ function handleError(error: AxiosError) {
       router.push('/login?expired=true')
     }
     if (error.response.status === 403) {
-      toast.add({ severity: 'error', summary: "You don't have access", life: 3000 })
+      showError("You don't have access")
     }
   }
   throw error

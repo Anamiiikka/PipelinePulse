@@ -27,38 +27,24 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { useToast } from 'primevue/usetoast'
 import Button from 'primevue/button'
 import Chip from 'primevue/chip'
 import InputText from 'primevue/inputtext'
 import MultiSelect from 'primevue/multiselect'
-import { createSkill, getPublicSkills, getSkills } from '@/services/skills'
+import { useMessages } from '@/composables/useMessages'
+import { useSkills } from '@/composables/useSkills'
+import { createSkill } from '@/services/skills'
 import { getMessage } from '@/utils/errors'
-import type { Skill, SkillsFormData } from '@/types'
+import type { SkillsFormData } from '@/types'
 
 const props = defineProps<{
   form: SkillsFormData
   canAdd?: boolean
 }>()
 
-const toast = useToast()
-const skills = ref<Skill[]>([])
+const { showError } = useMessages()
+const { skills, loadSkills, loadPublicSkills } = useSkills()
 const newSkill = ref('')
-
-async function loadSkills() {
-  try {
-    let response
-    if (props.canAdd) {
-      response = await getSkills()
-    } else {
-      response = await getPublicSkills()
-    }
-    skills.value = response.data
-  } catch {
-    toast.add({ severity: 'error', summary: 'Could not load skills', life: 3000 })
-  }
-}
-
 
 function addToForm(name: string) {
   const lower = name.toLowerCase()
@@ -94,9 +80,15 @@ async function addSkill() {
     props.form.skillIds.push(response.data.id)
     newSkill.value = ''
   } catch (e) {
-    toast.add({ severity: 'error', summary: getMessage(e, 'Could not add skill'), life: 3000 })
+    showError(getMessage(e, 'Could not add skill'))
   }
 }
 
-onMounted(loadSkills)
+onMounted(() => {
+  if (props.canAdd) {
+    loadSkills()
+  } else {
+    loadPublicSkills()
+  }
+})
 </script>

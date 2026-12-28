@@ -37,7 +37,8 @@
   <Dialog v-model:visible="showReset" modal header="Reset password" class="w-full max-w-md">
     <ResetPasswordForm
       v-if="candidate"
-      :user="{ id: candidate.userId, name: candidate.name }"
+      :userId="candidate.userId"
+      :userName="candidate.name"
       @saved="onReset"
       @cancel="showReset = false"
     />
@@ -47,12 +48,12 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { useToast } from 'primevue/usetoast'
 import Button from 'primevue/button'
 import Card from 'primevue/card'
 import Dialog from 'primevue/dialog'
 import Message from 'primevue/message'
 import Tag from 'primevue/tag'
+import { useMessages } from '@/composables/useMessages'
 import ApplicationsTable from '@/components/ApplicationsTable.vue'
 import ResetPasswordForm from '@/components/ResetPasswordForm.vue'
 import ResumeLink from '@/components/ResumeLink.vue'
@@ -64,7 +65,8 @@ import { getMessage } from '@/utils/errors'
 import type { Application, Candidate } from '@/types'
 
 const route = useRoute()
-const toast = useToast()
+const candidateId = Number(route.params.id)
+const { showSuccess, showError } = useMessages()
 const auth = useAuthStore()
 const candidate = ref<Candidate | null>(null)
 const applications = ref<Application[]>([])
@@ -73,9 +75,9 @@ const showReset = ref(false)
 
 async function loadCandidate() {
   try {
-    const response = await getCandidate(Number(route.params.id))
+    const response = await getCandidate(candidateId)
     candidate.value = response.data
-    const applicationsResponse = await getCandidateApplications(Number(route.params.id))
+    const applicationsResponse = await getCandidateApplications(candidateId)
     applications.value = applicationsResponse.data
   } catch (e) {
     error.value = getMessage(e, 'Could not load the candidate')
@@ -90,13 +92,13 @@ async function changeActive(active: boolean) {
     await changeUserActive(candidate.value.userId, active)
     loadCandidate()
   } catch {
-    toast.add({ severity: 'error', summary: 'Could not change the account', life: 3000 })
+    showError('Could not change the account')
   }
 }
 
 function onReset() {
   showReset.value = false
-  toast.add({ severity: 'success', summary: 'Password reset', life: 3000 })
+  showSuccess('Password reset')
 }
 
 onMounted(loadCandidate)

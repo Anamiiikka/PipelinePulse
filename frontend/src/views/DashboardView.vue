@@ -16,14 +16,14 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { useToast } from 'primevue/usetoast'
 import Card from 'primevue/card'
+import { useMessages } from '@/composables/useMessages'
 import InterviewLists from '@/components/InterviewLists.vue'
 import { getStageCounts } from '@/services/dashboard'
 import { stageLabel } from '@/utils/format'
 import type { StageCount } from '@/types'
 
-const toast = useToast()
+const { showError } = useMessages()
 const counts = ref<StageCount[]>([])
 
 async function loadCounts() {
@@ -31,7 +31,7 @@ async function loadCounts() {
     const response = await getStageCounts()
     counts.value = response.data
   } catch {
-    toast.add({ severity: 'error', summary: 'Could not load the dashboard', life: 3000 })
+    showError('Could not load the dashboard')
   }
 }
 

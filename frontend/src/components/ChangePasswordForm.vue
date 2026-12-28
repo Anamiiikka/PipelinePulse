@@ -37,26 +37,21 @@ import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import { changePassword } from '@/services/users'
 import FieldError from '@/components/FieldError.vue'
-import { getFieldErrors, getFormMessage } from '@/utils/errors'
-import type { ChangePasswordFormData, FieldErrors } from '@/types'
+import { useForm } from '@/composables/useForm'
+import type { ChangePasswordFormData } from '@/types'
 
 const emit = defineEmits(['saved', 'cancel'])
 
 const form = ref<ChangePasswordFormData>({ currentPassword: '', newPassword: '' })
-const error = ref('')
-const errors = ref<FieldErrors>({})
-const saving = ref(false)
+const { error, errors, saving, startSaving, showFormErrors } = useForm()
 
 async function save() {
-  error.value = ''
-  errors.value = {}
-  saving.value = true
+  startSaving()
   try {
     await changePassword(form.value)
     emit('saved')
   } catch (e) {
-    errors.value = getFieldErrors(e)
-    error.value = getFormMessage(e, 'Could not change the password')
+    showFormErrors(e, 'Could not change the password')
   }
   saving.value = false
 }

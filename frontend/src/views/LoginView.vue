@@ -22,7 +22,7 @@
             <FieldError :text="errors.password" />
           </div>
           <Message v-if="error" severity="error">{{ error }}</Message>
-          <Button type="submit" label="Log in" :loading="loading" />
+          <Button type="submit" label="Log in" :loading="saving" />
           <p class="text-sm">
             New here?
             <RouterLink :to="{ path: '/register', query: { redirect: route.query.redirect } }" class="text-primary">
@@ -46,8 +46,7 @@ import Message from 'primevue/message'
 import Password from 'primevue/password'
 import { useAuthStore } from '@/stores/auth'
 import FieldError from '@/components/FieldError.vue'
-import { getFieldErrors, getFormMessage } from '@/utils/errors'
-import type { FieldErrors } from '@/types'
+import { useForm } from '@/composables/useForm'
 
 const route = useRoute()
 const router = useRouter()
@@ -55,18 +54,14 @@ const auth = useAuthStore()
 
 const email = ref('')
 const password = ref('')
-const error = ref('')
-const errors = ref<FieldErrors>({})
-const loading = ref(false)
+const { error, errors, saving, startSaving, showFormErrors } = useForm()
 
 if (route.query.expired) {
   error.value = 'Session expired. Please log in again.'
 }
 
 async function login() {
-  error.value = ''
-  errors.value = {}
-  loading.value = true
+  startSaving()
   try {
     await auth.login(email.value, password.value)
     if (auth.isCandidate && route.query.redirect) {
@@ -75,9 +70,8 @@ async function login() {
       router.push(auth.home)
     }
   } catch (e) {
-    errors.value = getFieldErrors(e)
-    error.value = getFormMessage(e, 'Something went wrong')
+    showFormErrors(e, 'Something went wrong')
   }
-  loading.value = false
+  saving.value = false
 }
 </script>

@@ -56,15 +56,15 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { useConfirm } from 'primevue/useconfirm'
-import { useToast } from 'primevue/usetoast'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import Tag from 'primevue/tag'
 import FeedbackForm from './FeedbackForm.vue'
 import InterviewForm from './InterviewForm.vue'
 import MeetingPlace from './MeetingPlace.vue'
+import { useMessages } from '@/composables/useMessages'
 import { cancelInterview, getApplicationInterviews } from '@/services/interviews'
 import { formatDate, formatTime } from '@/utils/format'
 import { getMessage } from '@/utils/errors'
@@ -77,7 +77,7 @@ const props = defineProps<{
 const emit = defineEmits(['changed', 'reject'])
 
 const confirm = useConfirm()
-const toast = useToast()
+const { showError } = useMessages()
 const interviews = ref<Interview[]>([])
 const selected = ref<Interview | null>(null)
 const showForm = ref(false)
@@ -88,7 +88,7 @@ async function loadInterviews() {
     const response = await getApplicationInterviews(props.applicationId)
     interviews.value = response.data
   } catch {
-    toast.add({ severity: 'error', summary: 'Could not load interviews', life: 3000 })
+    showError('Could not load interviews')
   }
 }
 
@@ -113,7 +113,7 @@ async function cancel(interview: Interview) {
   try {
     await cancelInterview(interview.id)
   } catch (e) {
-    toast.add({ severity: 'error', summary: getMessage(e, 'Could not cancel'), life: 3000 })
+    showError(getMessage(e, 'Could not cancel'))
   }
   loadInterviews()
   emit('changed')
@@ -131,5 +131,6 @@ function askCancel(interview: Interview) {
   })
 }
 
+watch(() => props.isClosed, loadInterviews)
 onMounted(loadInterviews)
 </script>

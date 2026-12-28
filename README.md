@@ -67,6 +67,8 @@ frontend/src
   components   parts used by the pages
   layouts      page frame with the menu
   services     API calls
+  composables  small helpers shared by pages (messages, forms, jobs, skills)
+  types.ts     the shape of the data we send and receive
   stores       logged-in user and unread count
   router       page addresses and access rules
 ```

@@ -22,10 +22,10 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { useToast } from 'primevue/usetoast'
 import Button from 'primevue/button'
 import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
+import { useMessages } from '@/composables/useMessages'
 import { addActivity, getActivities } from '@/services/applications'
 import { formatDate } from '@/utils/format'
 import { getMessage } from '@/utils/errors'
@@ -35,7 +35,7 @@ const props = defineProps<{
   applicationId: number
 }>()
 
-const toast = useToast()
+const { showError } = useMessages()
 const types = [
   { value: 'NOTE', label: 'Note' },
   { value: 'CALL', label: 'Call' },
@@ -50,7 +50,7 @@ async function loadActivities() {
     const response = await getActivities(props.applicationId)
     activities.value = response.data
   } catch {
-    toast.add({ severity: 'error', summary: 'Could not load notes', life: 3000 })
+    showError('Could not load notes')
   }
 }
 
@@ -61,7 +61,7 @@ async function save() {
     text.value = ''
     await loadActivities()
   } catch (e) {
-    toast.add({ severity: 'error', summary: getMessage(e, 'Could not save'), life: 3000 })
+    showError(getMessage(e, 'Could not save'))
   }
   saving.value = false
 }

@@ -18,16 +18,16 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { useToast } from 'primevue/usetoast'
 import Button from 'primevue/button'
 import Card from 'primevue/card'
 import InputNumber from 'primevue/inputnumber'
+import { useMessages } from '@/composables/useMessages'
 import { getStageLimits, updateStageLimit } from '@/services/dashboard'
 import { stageLabel } from '@/utils/format'
 import { getMessage } from '@/utils/errors'
 import type { StageLimit } from '@/types'
 
-const toast = useToast()
+const { showSuccess, showError } = useMessages()
 const limits = ref<StageLimit[]>([])
 
 async function loadLimits() {
@@ -35,16 +35,16 @@ async function loadLimits() {
     const response = await getStageLimits()
     limits.value = response.data
   } catch {
-    toast.add({ severity: 'error', summary: 'Could not load the limits', life: 3000 })
+    showError('Could not load the limits')
   }
 }
 
 async function save(limit: StageLimit) {
   try {
     await updateStageLimit(limit.stage, limit.maxDays)
-    toast.add({ severity: 'success', summary: 'Limit saved', life: 3000 })
+    showSuccess('Limit saved')
   } catch (e) {
-    toast.add({ severity: 'error', summary: getMessage(e, 'Could not save the limit'), life: 3000 })
+    showError(getMessage(e, 'Could not save the limit'))
   }
 }
 

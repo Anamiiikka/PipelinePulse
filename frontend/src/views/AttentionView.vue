@@ -27,14 +27,14 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { useToast } from 'primevue/usetoast'
 import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
+import { useMessages } from '@/composables/useMessages'
 import StageTag from '@/components/StageTag.vue'
 import { getAttention } from '@/services/dashboard'
 import type { AttentionItem } from '@/types'
 
-const toast = useToast()
+const { showError } = useMessages()
 const applications = ref<AttentionItem[]>([])
 const loading = ref(true)
 
@@ -43,7 +43,7 @@ async function loadAttention() {
     const response = await getAttention()
     applications.value = response.data
   } catch {
-    toast.add({ severity: 'error', summary: 'Could not load the list', life: 3000 })
+    showError('Could not load the list')
   }
   loading.value = false
 }

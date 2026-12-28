@@ -39,8 +39,8 @@ import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
 import { saveFeedback } from '@/services/interviews'
 import FieldError from '@/components/FieldError.vue'
-import { getFieldErrors, getFormMessage } from '@/utils/errors'
-import type { FeedbackFormData, FieldErrors, Interview } from '@/types'
+import { useForm } from '@/composables/useForm'
+import type { FeedbackFormData, Interview } from '@/types'
 
 const props = defineProps<{
   interview: Interview
@@ -52,20 +52,15 @@ const recommendations = [
   { value: 'NO_HIRE', label: 'No hire' },
 ]
 const form = ref<FeedbackFormData>({ rating: undefined, recommendation: null, comments: '' })
-const error = ref('')
-const errors = ref<FieldErrors>({})
-const saving = ref(false)
+const { error, errors, saving, startSaving, showFormErrors } = useForm()
 
 async function save() {
-  error.value = ''
-  errors.value = {}
-  saving.value = true
+  startSaving()
   try {
     await saveFeedback(props.interview.id, form.value)
     emit('saved')
   } catch (e) {
-    errors.value = getFieldErrors(e)
-    error.value = getFormMessage(e, 'Could not save the feedback')
+    showFormErrors(e, 'Could not save the feedback')
   }
   saving.value = false
 }

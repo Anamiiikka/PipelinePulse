@@ -94,6 +94,14 @@ public class InterviewService {
         return InterviewResponse.from(interview);
     }
 
+    public void cancelUpcoming(Long applicationId) {
+        for (Interview interview : interviewRepository.findByApplicationIdOrderByScheduledAtDesc(applicationId)) {
+            if (interview.getStatus() == InterviewStatus.SCHEDULED && interview.getEndsAt().isAfter(Instant.now())) {
+                cancel(interview.getId());
+            }
+        }
+    }
+
     public InterviewResponse saveFeedback(Long id, FeedbackRequest request) {
         Interview interview = findInterview(id);
         checkScheduled(interview);

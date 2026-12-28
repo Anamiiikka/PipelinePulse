@@ -9,8 +9,8 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { useToast } from 'primevue/usetoast'
 import InterviewTable from './InterviewTable.vue'
+import { useMessages } from '@/composables/useMessages'
 import { getFeedbackPending, getUpcomingInterviews } from '@/services/interviews'
 import type { Interview } from '@/types'
 
@@ -18,7 +18,7 @@ const props = defineProps<{
   showPending?: boolean
 }>()
 
-const toast = useToast()
+const { showError } = useMessages()
 const upcoming = ref<Interview[]>([])
 const pending = ref<Interview[]>([])
 
@@ -31,7 +31,7 @@ async function loadInterviews() {
       pending.value = pendingResponse.data
     }
   } catch {
-    toast.add({ severity: 'error', summary: 'Could not load interviews', life: 3000 })
+    showError('Could not load interviews')
   }
 }
 
